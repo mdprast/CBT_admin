@@ -239,70 +239,109 @@
     </div>
   </div>
 
-<!-- Modal Kelola Peserta (Mode Login & Pantau Live) -->
+ <!-- Modal Kelola Peserta per Ujian (Pilih dari Bank Peserta & Pantau Live) -->
   <div id="modalKelolaPeserta" class="fixed inset-0 bg-black bg-opacity-75 hidden flex justify-center items-center z-[110]">
     <div class="bg-white p-6 rounded-lg shadow-2xl w-11/12 max-w-5xl relative max-h-[90vh] flex flex-col">
-      <button onclick="document.getElementById('modalKelolaPeserta').classList.add('hidden')" class="absolute top-3 right-3 text-gray-400 hover:text-red-500 font-bold text-2xl">✕</button>
+      <button onclick="tutupModalKelolaPeserta()" class="absolute top-3 right-3 text-gray-400 hover:text-red-500 font-bold text-2xl">✕</button>
       
-      <div class="flex justify-between items-end border-b pb-3 mb-4">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end border-b pb-3 mb-4 gap-2">
         <div>
-          <h3 class="text-xl font-black text-indigo-800 flex items-center">👥 Kelola Peserta Ujian <span id="badgeStatusPeserta" class="ml-3 text-[10px] bg-green-100 text-green-800 px-2 py-1 rounded-full uppercase border border-green-300 shadow-sm hidden">Mode Login Aktif</span></h3>
+          <h3 class="text-xl font-black text-indigo-800 flex items-center">
+            👥 Peserta Ujian &amp; Pantau Live
+            <span id="badgeStatusPeserta" class="ml-3 text-[10px] bg-green-100 text-green-800 px-2 py-1 rounded-full uppercase border border-green-300 shadow-sm hidden">Mode Login Aktif</span>
+          </h3>
           <p id="kpNamaUjian" class="text-sm text-gray-600 font-bold mt-1">Nama Ujian: -</p>
         </div>
-        <div class="flex space-x-2">
-          <button onclick="unduhTemplateExcelPeserta()" class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-1.5 text-xs rounded font-bold hover:bg-emerald-200 transition shadow-sm">⬇ Template Excel Peserta</button>
-          <label class="bg-indigo-600 text-white px-3 py-1.5 text-xs rounded font-bold hover:bg-indigo-700 shadow-sm cursor-pointer transition">
-            📂 Impor Excel Siswa
-            <input type="file" id="inputExcelPeserta" accept=".xlsx,.xls" class="hidden" onchange="imporExcelPeserta(event)">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btnTogglePilihBank" onclick="togglePanelPilihBank()" class="bg-indigo-600 text-white px-3.5 py-2 text-xs rounded-lg font-bold hover:bg-indigo-700 shadow-sm transition">
+            ➕ Pilih dari Bank Peserta
+          </button>
+          <button type="button" onclick="tarikDataPeserta()" class="bg-white border border-indigo-300 text-indigo-700 px-3 py-2 text-xs rounded-lg font-bold hover:bg-indigo-50 shadow-sm transition">
+            🔄 Segarkan Live
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 1: DAFTAR PESERTA TERDAFTAR DI UJIAN INI -->
+      <div id="panelDaftarPesertaUjian" class="flex-1 flex flex-col min-h-0">
+        <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-3.5 mb-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+          <div>
+            <h4 class="font-bold text-indigo-900 text-sm">Terdaftar di Ujian Ini: <span id="statJumlahPeserta" class="text-indigo-600">0 Siswa</span></h4>
+            <p class="text-xs text-indigo-700 mt-0.5">1 akun siswa dapat dimasukkan ke beberapa ujian sekaligus. Menghapus siswa di sini hanya mengeluarkannya dari ujian ini (akun di Bank Peserta tetap aman).</p>
+          </div>
+          <button onclick="hapusSemuaPeserta()" id="btnHapusSemuaPeserta" class="hidden bg-red-100 border border-red-300 text-red-700 px-3 py-1.5 text-xs rounded font-bold hover:bg-red-200 shadow-sm transition whitespace-nowrap">🗑️ Keluarkan Semua</button>
+        </div>
+
+        <div class="mb-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
+          <input type="text" id="inputCariPeserta" placeholder="🔍 Cari nama siswa, NIS, Username, Kelas, atau Ruang..." class="flex-1 w-full border-2 border-indigo-200 rounded-lg p-2 text-sm focus:border-indigo-600 outline-none" oninput="renderTabelPeserta()">
+          <label class="inline-flex items-center cursor-pointer bg-red-50 border border-red-200 px-3 py-2 rounded-lg shadow-sm">
+            <input type="checkbox" id="toggleHapusSiswa" class="w-4 h-4 mr-2 accent-red-600" onchange="renderTabelPeserta()">
+            <span class="text-xs font-bold text-red-700">Mode Keluarkan (X)</span>
           </label>
         </div>
-      </div>
 
-      <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-4 mb-4 flex justify-between items-center shadow-sm">
-        <div>
-          <h4 class="font-bold text-indigo-900 text-sm">Status: <span id="statJumlahPeserta" class="text-indigo-600">0 Siswa Terdaftar</span></h4>
-          <p class="text-xs text-indigo-700 mt-1">Peserta yang terdaftar dapat masuk lewat <b>Mode Login</b> (Username & Password) untuk pemantauan status live. Siswa tetap dapat menggunakan <b>Kode Sinkronisasi Soal</b> sebagai alternatif.</p>
+        <div class="overflow-y-auto flex-1 border rounded-lg shadow-inner bg-gray-50">
+          <table class="min-w-full text-left whitespace-nowrap">
+            <thead class="bg-indigo-100 sticky top-0 z-10 shadow-sm">
+              <tr>
+                <th class="p-3 border-b text-center text-xs font-bold text-indigo-900 w-10">No</th>
+                <th class="p-3 border-b text-xs font-bold text-indigo-900">Nama Siswa</th>
+                <th class="p-3 border-b text-center text-xs font-bold text-indigo-900">Sekolah</th>
+                <th class="p-3 border-b text-center text-xs font-bold text-indigo-900">Kelas</th>
+                <th class="p-3 border-b text-center text-xs font-bold text-indigo-900">NIS</th>
+                <th class="p-3 border-b text-center text-xs font-bold text-indigo-900">Username</th>
+                <th class="p-3 border-b text-center text-xs font-bold text-indigo-900">Password</th>
+                <th class="p-3 border-b text-center text-xs font-bold text-indigo-900">Status Live 📡</th>
+                <th class="p-3 border-b text-center text-xs font-bold text-indigo-900">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="bodyTabelPeserta" class="divide-y text-sm bg-white">
+              <tr><td colspan="9" class="text-center p-8 text-gray-400 italic">Belum ada peserta di ujian ini.</td></tr>
+            </tbody>
+          </table>
         </div>
-        <div class="flex flex-col space-y-2">
-          <button onclick="tarikDataPeserta()" class="bg-white border border-indigo-300 text-indigo-700 px-3 py-1.5 text-xs rounded font-bold hover:bg-indigo-100 shadow-sm transition flex items-center justify-center">🔄 Segarkan Status Live</button>
-          <button onclick="hapusSemuaPeserta()" id="btnHapusSemuaPeserta" class="hidden bg-red-100 border border-red-300 text-red-700 px-3 py-1.5 text-xs rounded font-bold hover:bg-red-200 shadow-sm transition">🗑️ Hapus Semua Peserta</button>
+
+        <div class="mt-3 flex justify-between items-center border-t pt-3">
+          <p class="text-xs text-gray-500">Kelola data master akun siswa (Impor Excel / Tambah Manual) di menu <b>👥 Bank Peserta</b>.</p>
+          <button onclick="unduhKartuLoginPeserta()" id="btnUnduhKartuLogin" class="hidden bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold text-xs shadow transition">⬇ Unduh Kartu Login Ujian Ini (Excel)</button>
         </div>
       </div>
 
-      <!-- Input Pencarian Peserta & Toggle Hapus -->
-      <div class="mb-3 flex flex-col md:flex-row justify-between items-start md:items-center space-y-2 md:space-y-0 md:space-x-4">
-        <input type="text" id="inputCariPeserta" placeholder="🔍 Cari nama siswa, NIS, Username, Kelas, atau Ruang..." class="flex-1 w-full border-2 border-indigo-200 rounded-lg p-2.5 text-sm focus:border-indigo-600 outline-none transition" oninput="renderTabelPeserta()">
-        
-        <label class="inline-flex items-center cursor-pointer bg-red-50 border border-red-200 px-3 py-2.5 rounded-lg shadow-sm">
-          <input type="checkbox" id="toggleHapusSiswa" class="w-4 h-4 mr-2 accent-red-600" onchange="renderTabelPeserta()">
-          <span class="text-xs font-bold text-red-700">Aktifkan Mode Hapus (X)</span>
-        </label>
-      </div>
+      <!-- SUB-PANEL 2: PILIH SISWA DARI BANK PESERTA -->
+      <div id="panelPilihDariBank" class="hidden flex-1 flex flex-col min-h-0">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 mb-3 flex flex-wrap justify-between items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2 flex-1">
+            <select id="filterKelasPilihBank" onchange="renderTabelPilihBank()" class="border border-emerald-300 rounded-lg px-3 py-2 text-xs font-bold bg-white text-emerald-900">
+              <option value="">Semua Kelas</option>
+            </select>
+            <input type="text" id="cariPilihBank" oninput="renderTabelPilihBank()" placeholder="🔍 Cari nama / username..." class="flex-1 min-w-[180px] border border-emerald-300 rounded-lg px-3 py-2 text-xs bg-white outline-none">
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="pilihSemuaTampilBank(true)" class="bg-white border border-emerald-400 text-emerald-800 px-2.5 py-1.5 rounded text-xs font-bold hover:bg-emerald-100">☑️ Pilih Semua</button>
+            <button type="button" onclick="pilihSemuaTampilBank(false)" class="bg-white border border-gray-300 text-gray-700 px-2.5 py-1.5 rounded text-xs font-bold hover:bg-gray-100">☐ Batal</button>
+          </div>
+        </div>
 
-      <div class="overflow-y-auto flex-1 border rounded-lg shadow-inner bg-gray-50">
-        <table class="min-w-full text-left whitespace-nowrap">
-          <thead class="bg-indigo-100 sticky top-0 z-10 shadow-sm">
-            <tr>
-              <th class="p-3 border-b text-center text-xs font-bold text-indigo-900 w-12">No</th>
-              <th class="p-3 border-b text-xs font-bold text-indigo-900">Nama Siswa</th>
-              <th class="p-3 border-b text-center text-xs font-bold text-indigo-900">Sekolah</th>
-              <th class="p-3 border-b text-center text-xs font-bold text-indigo-900">Kelas</th>
-              <th class="p-3 border-b text-center text-xs font-bold text-indigo-900">NIS</th>
-              <th class="p-3 border-b text-center text-xs font-bold text-indigo-900">Username</th>
-              <th class="p-3 border-b text-center text-xs font-bold text-indigo-900">Password</th>
-              <th class="p-3 border-b text-center text-xs font-bold text-indigo-900">Status Live 📡</th>
-              <th class="p-3 border-b text-center text-xs font-bold text-indigo-900 w-16">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="bodyTabelPeserta" class="divide-y text-sm bg-white">
-            <tr><td colspan="9" class="text-center p-8 text-gray-400 font-medium italic">Belum ada peserta terdaftar. Silakan impor dari Excel.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      
-      <div class="mt-4 flex justify-between items-center border-t pt-3">
-        <p class="text-xs text-gray-500">Gunakan fitur ini untuk ujian resmi (SAS/STS/TryOut Sekolah).</p>
-        <button onclick="unduhKartuLoginPeserta()" id="btnUnduhKartuLogin" class="hidden bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg font-bold text-sm shadow transition">⬇ Unduh Kartu Login (Excel)</button>
+        <div class="overflow-y-auto flex-1 border rounded-lg bg-white">
+          <table class="min-w-full text-left whitespace-nowrap text-sm">
+            <thead class="bg-emerald-100 sticky top-0 z-10 text-xs text-emerald-900">
+              <tr>
+                <th class="p-2.5 border-b text-center w-12">Pilih</th>
+                <th class="p-2.5 border-b">Nama Siswa</th>
+                <th class="p-2.5 border-b text-center">Kelas</th>
+                <th class="p-2.5 border-b text-center">Username</th>
+                <th class="p-2.5 border-b text-center">Sekolah</th>
+                <th class="p-2.5 border-b text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="bodyTabelPilihBank" class="divide-y"></tbody>
+          </table>
+        </div>
+
+        <div class="mt-3 pt-3 border-t flex justify-between items-center">
+          <button type="button" onclick="togglePanelPilihBank(false)" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-lg text-xs font-bold">← Kembali ke Daftar Peserta</button>
+          <button type="button" id="btnSimpanPilihBank" onclick="simpanPilihanBankKeUjian()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-lg text-xs font-bold shadow">✅ Masukkan Siswa Terpilih ke Ujian Ini</button>
+        </div>
       </div>
     </div>
   </div>
@@ -313,6 +352,7 @@
         <div class="flex items-center font-bold text-xl text-blue-600">Dashboard Portal Guru Exam-CBT</div>
         <div class="flex space-x-8" id="navTabs">
           <button onclick="bukaBeranda()" id="btn-beranda" class="tab-active px-3 py-4 text-blue-600">Beranda Ujian</button>
+          <button onclick="bukaBankPeserta()" id="btn-bank-peserta" class="px-3 py-4 text-gray-500">👥 Bank Peserta</button>
           <button onclick="bukaPanduan()" id="btn-panduan" class="px-3 py-4 text-gray-500">Panduan</button>
           <button id="btn-nilai" class="hidden px-3 py-4 text-gray-500">Analisis Nilai</button>
         </div>
@@ -633,7 +673,7 @@
         <div class="flex justify-between items-center mb-6">
           <h2 class="text-xl font-bold">Rekapitulasi Nilai Siswa</h2>
           <div class="space-x-2">
-            <button onclick="bukaKelolaPeserta('${tokenUjianAktif}', document.getElementById('infoNamaUjian').innerText)" class="bg-indigo-100 text-indigo-700 px-4 py-2 rounded font-bold hover:bg-indigo-200 shadow transition border border-indigo-300">📡 Pantau Status Live</button>
+            <button onclick="bukaKelolaPeserta(currentKelolaUjianId, document.getElementById('infoNamaUjian').innerText)" class="bg-indigo-100 text-indigo-700 px-4 py-2 rounded font-bold hover:bg-indigo-200 shadow transition border border-indigo-300">📡 Pantau Status Live</button>
             <button onclick="loadDataNilaiSpesifik()" class="bg-blue-100 text-blue-700 px-4 py-2 rounded font-bold hover:bg-blue-200 shadow">🔄 Segarkan Data</button>
           </div>
         </div>
@@ -700,6 +740,82 @@
               <tbody id="bodyDetailJawabanSiswa" class="divide-y bg-white"></tbody>
             </table>
             <p class="p-3 text-xs text-gray-500 bg-gray-100 border-t"><b>Keterangan:</b> Warna <span class="text-green-600 font-bold">Hijau</span> = Benar Penuh | Warna <span class="text-amber-600 font-bold">Kuning</span> = Benar Parsial (Sebagian) | Warna <span class="text-red-600 font-bold">Merah</span> = Salah | Warna Abu-abu = Dikosongkan.</p>
+          </div>
+        </div>
+      </div>
+
+<!-- HALAMAN MASTER: BANK PESERTA (AKUN SISWA UNIK) -->
+      <div id="page-bank-peserta" class="hidden space-y-6">
+        <div class="bg-white shadow rounded-lg p-6 border-l-4 border-indigo-600">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5">
+            <div>
+              <h2 class="text-2xl font-black text-indigo-900">👥 Bank Peserta (Master Akun Siswa)</h2>
+              <p class="text-xs text-gray-600 mt-1">Impor daftar siswa <b>cukup sekali saja</b> di sini. Setiap Username dijamin <b>100% unik</b> dan bisa ditugaskan ke berbagai mata pelajaran ujian.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="unduhTemplateExcelPeserta()" class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-2 text-xs rounded-lg font-bold hover:bg-emerald-200 transition">⬇ Template Excel</button>
+              <label class="bg-indigo-600 text-white px-3.5 py-2 text-xs rounded-lg font-bold hover:bg-indigo-700 shadow cursor-pointer transition">
+                📂 Impor Excel ke Bank
+                <input type="file" id="inputExcelBank" accept=".xlsx,.xls" class="hidden" onchange="imporExcelBankPeserta(event)">
+              </label>
+              <button type="button" onclick="unduhKartuLoginBank()" id="btnUnduhKartuBank" class="hidden bg-green-600 hover:bg-green-700 text-white px-3.5 py-2 text-xs rounded-lg font-bold shadow transition">⬇ Unduh Kartu Login</button>
+            </div>
+          </div>
+
+          <!-- Form Tambah 1 Siswa Manual (Praktis untuk Akun Tester / Siswa Susulan) -->
+          <details class="bg-indigo-50/70 border border-indigo-200 rounded-lg p-4 mb-5">
+            <summary class="font-bold text-sm text-indigo-900 cursor-pointer select-none">➕ Tambah 1 Akun Siswa Secara Manual</summary>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5 mt-3">
+              <input type="text" id="addSiswaNama" placeholder="Nama Lengkap *" class="border rounded p-2 text-xs bg-white font-semibold">
+              <input type="text" id="addSiswaUser" placeholder="Username Unik *" oninput="this.value=this.value.replace(/\s/g,'')" class="border border-indigo-300 rounded p-2 text-xs bg-white font-bold">
+              <input type="text" id="addSiswaPass" placeholder="Password *" value="123" class="border rounded p-2 text-xs bg-white font-mono">
+              <input type="text" id="addSiswaKelas" placeholder="Kelas (Mis: 9A)" class="border rounded p-2 text-xs bg-white">
+              <input type="text" id="addSiswaNis" placeholder="NIS / NISN" class="border rounded p-2 text-xs bg-white">
+              <input type="text" id="addSiswaInstansi" placeholder="Asal Sekolah" class="border rounded p-2 text-xs bg-white">
+              <input type="text" id="addSiswaAbsen" placeholder="No. Absen" class="border rounded p-2 text-xs bg-white">
+              <input type="text" id="addSiswaRuang" placeholder="Ruang" class="border rounded p-2 text-xs bg-white">
+              <input type="text" id="addSiswaNoPeserta" placeholder="No. Peserta" class="border rounded p-2 text-xs bg-white">
+              <button type="button" onclick="tambahSatuAkunSiswa()" class="bg-blue-600 hover:bg-blue-700 text-white rounded p-2 text-xs font-bold shadow">✓ Simpan Siswa</button>
+            </div>
+          </details>
+
+          <!-- Filter & Mode Hapus Bank Peserta -->
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
+            <div class="flex flex-wrap items-center gap-2 flex-1 w-full">
+              <select id="filterKelasBank" onchange="renderTabelBankPeserta()" class="border-2 border-indigo-200 rounded-lg p-2 text-xs font-bold bg-white text-indigo-900">
+                <option value="">Semua Kelas</option>
+              </select>
+              <input type="text" id="inputCariBank" oninput="renderTabelBankPeserta()" placeholder="🔍 Cari nama, username, NIS, atau sekolah..." class="flex-1 min-w-[200px] border-2 border-indigo-200 rounded-lg p-2 text-sm outline-none focus:border-indigo-600">
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="statTotalBank" class="text-xs font-black bg-indigo-100 text-indigo-800 px-3 py-2 rounded-lg">0 Siswa</span>
+              <label class="inline-flex items-center cursor-pointer bg-red-50 border border-red-200 px-3 py-2 rounded-lg">
+                <input type="checkbox" id="toggleHapusBank" class="w-4 h-4 mr-1.5 accent-red-600" onchange="renderTabelBankPeserta()">
+                <span class="text-xs font-bold text-red-700">Mode Hapus</span>
+              </label>
+              <button type="button" id="btnHapusSemuaBank" onclick="hapusSemuaAkunBank()" class="hidden bg-red-600 hover:bg-red-700 text-white px-3 py-2 text-xs rounded-lg font-bold shadow">🗑️ Hapus Semua</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto max-h-[60vh] border rounded-lg">
+            <table class="min-w-full text-left whitespace-nowrap text-sm">
+              <thead class="bg-indigo-100 sticky top-0 z-10 text-xs text-indigo-900">
+                <tr>
+                  <th class="p-3 border-b text-center w-10">No</th>
+                  <th class="p-3 border-b">Nama Siswa</th>
+                  <th class="p-3 border-b text-center">Sekolah</th>
+                  <th class="p-3 border-b text-center">Kelas</th>
+                  <th class="p-3 border-b text-center">NIS</th>
+                  <th class="p-3 border-b text-center">Username</th>
+                  <th class="p-3 border-b text-center">Password</th>
+                  <th class="p-3 border-b text-center">Ruang / Absen</th>
+                  <th class="p-3 border-b text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="bodyTabelBankPeserta" class="divide-y bg-white">
+                <tr><td colspan="9" class="text-center p-8 text-gray-400 italic">Belum ada data di Bank Peserta.</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -2596,19 +2712,26 @@
       reader.readAsText(file);
     }
 
-    function setTabAktif(tabSatu, tabDua, tabTiga, tabEmpat) {
+    function setTabAktif(tabSatu, tabDua, tabTiga, tabEmpat, tabLima = false) {
       document.getElementById('page-beranda').classList.toggle('hidden', !tabSatu);
       document.getElementById('page-generator').classList.toggle('hidden', !tabDua);
       document.getElementById('page-nilai').classList.toggle('hidden', !tabTiga);
       document.getElementById('page-panduan').classList.toggle('hidden', !tabEmpat);
+      document.getElementById('page-bank-peserta').classList.toggle('hidden', !tabLima);
 
       document.getElementById('btn-beranda').className = tabSatu ? "tab-active px-3 py-4 text-blue-600" : "px-3 py-4 text-gray-500";
+      document.getElementById('btn-bank-peserta').className = tabLima ? "tab-active px-3 py-4 text-blue-600" : "px-3 py-4 text-gray-500";
       document.getElementById('btn-panduan').className = tabEmpat ? "tab-active px-3 py-4 text-blue-600" : "px-3 py-4 text-gray-500";
       if (tabTiga) {
-        document.getElementById('btn-nilai').className = "tab-active px-3 py-4 text-blue-600 block"; 
+        document.getElementById('btn-nilai').className = "tab-active px-3 py-4 text-blue-600 block";
       } else {
         document.getElementById('btn-nilai').className = "hidden px-3 py-4 text-gray-500";
       }
+    }
+
+    function bukaBankPeserta() {
+      setTabAktif(false, false, false, false, true);
+      if (currentUser) tarikBankPeserta();
     }
 
     function bukaBeranda() {
@@ -3732,222 +3855,173 @@ async function hapusJawabanSatuSiswa(idJawaban, btnEl) {
     }
 	
 	// =========================================================================
-    // FITUR KELOLA PESERTA (MODE LOGIN & PANTAU LIVE)
+    // FITUR BANK PESERTA (MASTER AKUN SISWA UNIK) & PENUGASAN PER UJIAN
     // =========================================================================
+    let cacheBankPeserta = [];
     let currentKelolaUjianId = null;
+    let currentKelolaNamaUjian = '';
     let cacheDataPeserta = [];
+    let selectedBankIds = new Set();
 
-    function bukaKelolaPeserta(idUjian, namaUjian) {
-      currentKelolaUjianId = idUjian;
-      document.getElementById('kpNamaUjian').innerText = `Nama Ujian: ${namaUjian}`;
-      
-      // Kosongkan kotak pencarian & matikan toggle hapus setiap kali ganti ujian
-      const inputCari = document.getElementById('inputCariPeserta');
-      if (inputCari) inputCari.value = '';
-      const toggleHapus = document.getElementById('toggleHapusSiswa');
-      if (toggleHapus) toggleHapus.checked = false;
-
-      document.getElementById('modalKelolaPeserta').classList.remove('hidden');
-      tarikDataPeserta();
+    function escapeHtmlStr(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    async function tarikDataPeserta() {
-      if (!currentKelolaUjianId) return;
-      const tbody = document.getElementById('bodyTabelPeserta');
-      tbody.innerHTML = '<tr><td colspan="9" class="text-center p-6 text-indigo-600 font-bold">Sedang menarik data peserta... ⏳</td></tr>';
+    // --- 1. MANAJEMEN BANK PESERTA (TABEL akun_siswa) ---
+    async function tarikBankPeserta() {
+      const tbody = document.getElementById('bodyTabelBankPeserta');
+      if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="text-center p-6 text-indigo-600 font-bold">Memuat Bank Peserta... ⏳</td></tr>';
 
       const { data, error } = await supabaseClient
-        .from('peserta_ujian')
+        .from('akun_siswa')
         .select('*')
-        .eq('id_ujian', currentKelolaUjianId)
-        .order('nama_siswa', { ascending: true });
+        .eq('id_guru', currentUser.id)
+        .order('kelas', { ascending: true })
+        .order('nama', { ascending: true });
 
       if (error) {
-        tbody.innerHTML = `<tr><td colspan="9" class="text-center p-6 text-red-500 font-bold">Gagal memuat data: ${error.message}</td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="9" class="text-center p-6 text-red-500 font-bold">Gagal memuat: ${error.message}</td></tr>`;
+        return [];
+      }
+
+      cacheBankPeserta = data || [];
+      isiOpsiFilterKelas('filterKelasBank');
+      renderTabelBankPeserta();
+      return cacheBankPeserta;
+    }
+
+    function isiOpsiFilterKelas(selectId) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const valLama = sel.value;
+      const kelasUnik = [...new Set(cacheBankPeserta.map(s => (s.kelas || '').trim()).filter(Boolean))].sort();
+      sel.innerHTML = '<option value="">Semua Kelas</option>' + kelasUnik.map(k => `<option value="${escapeHtmlStr(k)}">Kelas ${escapeHtmlStr(k)}</option>`).join('');
+      if (kelasUnik.includes(valLama)) sel.value = valLama;
+    }
+
+    function renderTabelBankPeserta() {
+      const tbody = document.getElementById('bodyTabelBankPeserta');
+      const btnUnduh = document.getElementById('btnUnduhKartuBank');
+      const btnHapusSemua = document.getElementById('btnHapusSemuaBank');
+      const statEl = document.getElementById('statTotalBank');
+      const filterKelas = (document.getElementById('filterKelasBank')?.value || '').trim();
+      const keyword = (document.getElementById('inputCariBank')?.value || '').toLowerCase();
+      const isHapus = document.getElementById('toggleHapusBank')?.checked || false;
+
+      if (statEl) statEl.innerText = `${cacheBankPeserta.length} Siswa`;
+      if (btnUnduh) btnUnduh.classList.toggle('hidden', cacheBankPeserta.length === 0);
+      if (btnHapusSemua) btnHapusSemua.classList.toggle('hidden', !(isHapus && cacheBankPeserta.length > 0));
+
+      if (cacheBankPeserta.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center p-8 text-gray-400 italic">Belum ada akun siswa di Bank Peserta. Silakan Impor Excel atau tambah manual di atas.</td></tr>';
         return;
       }
 
-      cacheDataPeserta = data || [];
-      renderTabelPeserta();
-    }
+      const filtered = cacheBankPeserta.filter(s => {
+        const matchKelas = !filterKelas || (s.kelas || '').trim() === filterKelas;
+        const matchKey = !keyword ||
+          (s.nama || '').toLowerCase().includes(keyword) ||
+          (s.username || '').toLowerCase().includes(keyword) ||
+          (s.nis || '').toLowerCase().includes(keyword) ||
+          (s.instansi || '').toLowerCase().includes(keyword) ||
+          (s.kelas || '').toLowerCase().includes(keyword);
+        return matchKelas && matchKey;
+      });
 
-    function renderTabelPeserta() {
-      const tbody = document.getElementById('bodyTabelPeserta');
-      const badgeMode = document.getElementById('badgeStatusPeserta');
-      const btnHapusSemua = document.getElementById('btnHapusSemuaPeserta');
-      const btnUnduhKartu = document.getElementById('btnUnduhKartuLogin');
-      
-      const inputCari = document.getElementById('inputCariPeserta');
-      const kataKunci = inputCari ? inputCari.value.toLowerCase() : '';
-      
-      const chkHapus = document.getElementById('toggleHapusSiswa');
-      const isHapusAktif = chkHapus ? chkHapus.checked : false;
-
-      document.getElementById('statJumlahPeserta').innerText = `${cacheDataPeserta.length} Siswa Terdaftar`;
-
-      if (cacheDataPeserta.length === 0) {
-        badgeMode.classList.add('hidden');
-        btnHapusSemua.classList.add('hidden');
-        btnUnduhKartu.classList.add('hidden');
-        if (inputCari) inputCari.classList.add('hidden');
-        if (chkHapus) chkHapus.parentElement.classList.add('hidden');
-        
-        tbody.innerHTML = '<tr><td colspan="9" class="text-center p-8 text-gray-400 font-medium italic">Belum ada peserta terdaftar. Ujian ini menggunakan Mode Token (Terbuka).<br>Silakan impor dari Excel untuk mengaktifkan Mode Login.</td></tr>';
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center p-6 text-gray-500 font-bold">Data tidak ditemukan.</td></tr>';
         return;
       }
 
-      badgeMode.classList.remove('hidden');
-      btnUnduhKartu.classList.remove('hidden');
-      if (inputCari) inputCari.classList.remove('hidden');
-      if (chkHapus) chkHapus.parentElement.classList.remove('hidden');
+      tbody.innerHTML = filtered.map((s, idx) => `
+        <tr class="hover:bg-indigo-50">
+          <td class="p-3 border-b text-center text-gray-500 font-bold">${idx + 1}</td>
+          <td class="p-3 border-b font-bold text-gray-800">${escapeHtmlStr(s.nama)}</td>
+          <td class="p-3 border-b text-center text-gray-600">${escapeHtmlStr(s.instansi || '-')}</td>
+          <td class="p-3 border-b text-center font-semibold text-gray-700">${escapeHtmlStr(s.kelas || '-')}</td>
+          <td class="p-3 border-b text-center text-gray-600">${escapeHtmlStr(s.nis || '-')}</td>
+          <td class="p-3 border-b text-center font-black text-indigo-700 bg-indigo-50/50">${escapeHtmlStr(s.username)}</td>
+          <td class="p-3 border-b text-center font-mono text-gray-700 bg-gray-50">${escapeHtmlStr(s.password)}</td>
+          <td class="p-3 border-b text-center text-xs text-gray-600">${escapeHtmlStr(s.ruang || '-')} / ${escapeHtmlStr(s.no_absen || '-')}</td>
+          <td class="p-3 border-b text-center space-x-1">
+            <button onclick="ubahPasswordAkunSiswa('${s.id}')" class="bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 px-2 py-1 rounded text-xs font-bold" title="Ubah Password">🔑</button>
+            ${isHapus ? `<button onclick="hapusSatuAkunBank('${s.id}', this)" class="bg-red-100 hover:bg-red-200 text-red-600 border border-red-300 px-2.5 py-1 rounded text-xs font-bold" title="Hapus Permanen dari Bank Peserta">X</button>` : ''}
+          </td>
+        </tr>
+      `).join('');
+    }
 
-      // Tampilkan tombol "Hapus Semua" HANYA jika toggle Mode Hapus aktif
-      if (isHapusAktif) {
-          btnHapusSemua.classList.remove('hidden');
-      } else {
-          btnHapusSemua.classList.add('hidden');
+    async function tambahSatuAkunSiswa() {
+      const nama = document.getElementById('addSiswaNama').value.trim();
+      const username = document.getElementById('addSiswaUser').value.trim();
+      const password = document.getElementById('addSiswaPass').value.trim();
+      const kelas = document.getElementById('addSiswaKelas').value.trim();
+      const nis = document.getElementById('addSiswaNis').value.trim();
+      const instansi = document.getElementById('addSiswaInstansi').value.trim() || (document.getElementById('profInstansi')?.value.trim() || '');
+      const no_absen = document.getElementById('addSiswaAbsen').value.trim();
+      const ruang = document.getElementById('addSiswaRuang').value.trim();
+      const no_peserta = document.getElementById('addSiswaNoPeserta').value.trim();
+
+      if (!nama || !username || !password) return alert("Nama, Username, dan Password WAJIB diisi!");
+
+      const { error } = await supabaseClient.from('akun_siswa').insert([{
+        id_guru: currentUser.id, nama, username, password, kelas, nis, instansi, no_absen, ruang, no_peserta
+      }]);
+
+      if (error) {
+        if (error.code === '23505') return alert(`GAGAL: Username "${username}" sudah dipakai! Gunakan kombinasi lain (misal tambahkan kode sekolah/NISN).`);
+        return alert("Gagal menyimpan siswa: " + error.message);
       }
 
-      // Filter Pencarian
-      const dataDitampilkan = cacheDataPeserta.filter(p => {
-        return (p.nama_siswa || '').toLowerCase().includes(kataKunci) ||
-               (p.nis || '').toLowerCase().includes(kataKunci) ||
-               (p.username || '').toLowerCase().includes(kataKunci) ||
-               (p.kelas || '').toLowerCase().includes(kataKunci) ||
-               (p.ruang || '').toLowerCase().includes(kataKunci);
+      ['addSiswaNama', 'addSiswaUser', 'addSiswaKelas', 'addSiswaNis', 'addSiswaAbsen', 'addSiswaRuang', 'addSiswaNoPeserta'].forEach(id => {
+        document.getElementById(id).value = '';
       });
-
-      if (dataDitampilkan.length === 0) {
-         tbody.innerHTML = `<tr><td colspan="9" class="text-center p-6 text-gray-500 font-bold">Pencarian "${kataKunci}" tidak ditemukan.</td></tr>`;
-         return;
-      }
-
-      let html = '';
-      dataDitampilkan.forEach((p) => {
-        const idxAsli = cacheDataPeserta.indexOf(p);
-        
-        let statusBadge = '';
-        let tombolReset = ''; 
-
-        if (p.status_mengerjakan === 'Sedang Ujian') {
-          statusBadge = `<span class="bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded text-[10px] font-bold animate-pulse">⏳ Sedang Ujian</span>`;
-          tombolReset = `<button onclick="resetStatusPeserta('${p.id}', this)" class="text-amber-600 hover:bg-amber-100 px-2 py-1 rounded text-xs font-bold border border-amber-300" title="Reset Status agar bisa Login Ulang">🔄 Reset</button>`;
-        } else if (p.status_mengerjakan === 'Selesai') {
-          statusBadge = `<span class="bg-green-100 text-green-800 border border-green-300 px-2 py-0.5 rounded text-[10px] font-bold">✅ Selesai</span>`;
-          tombolReset = `<button onclick="resetStatusPeserta('${p.id}', this)" class="text-amber-600 hover:bg-amber-100 px-2 py-1 rounded text-xs font-bold border border-amber-300" title="Reset Status agar bisa Login Ulang">🔄 Reset</button>`;
-        } else {
-          statusBadge = `<span class="bg-gray-100 text-gray-500 border border-gray-300 px-2 py-0.5 rounded text-[10px] font-bold">Belum Mulai</span>`;
-        }
-
-        // Tampilkan tombol "X" HANYA jika toggle Mode Hapus aktif
-        let tombolHapus = isHapusAktif 
-            ? `<button onclick="hapusSatuPeserta('${p.id}', this)" class="text-red-500 hover:bg-red-100 px-2.5 py-1 rounded text-xs font-bold border border-red-300" title="Hapus Peserta">X</button>` 
-            : '';
-
-        html += `
-          <tr class="hover:bg-indigo-50">
-            <td class="p-3 border-b text-center text-gray-500 font-bold">${idxAsli + 1}</td>
-            <td class="p-3 border-b font-bold text-gray-800">${p.nama_siswa}</td>
-            <td class="p-3 border-b text-center text-gray-600">${p.asal_sekolah || '-'}</td>
-            <td class="p-3 border-b text-center text-gray-600">${p.kelas || '-'}</td>
-            <td class="p-3 border-b text-center text-gray-600">${p.nis || '-'}</td>
-            <td class="p-3 border-b text-center font-black text-indigo-700 bg-indigo-50/50">${p.username}</td>
-            <td class="p-3 border-b text-center font-mono text-gray-700 bg-gray-50">${p.password}</td>
-            <td class="p-3 border-b text-center">${statusBadge}</td>
-            <td class="p-3 border-b text-center flex justify-center space-x-1.5">
-              ${tombolReset}
-              ${tombolHapus}
-            </td>
-          </tr>
-        `;
-      });
-      tbody.innerHTML = html;
+      alert(`✅ Akun "${nama}" (${username}) berhasil disimpan ke Bank Peserta!`);
+      tarikBankPeserta();
     }
 
-    async function resetStatusPeserta(idPeserta, btnEl) {
-      if (!confirm("Yakin ingin me-reset status siswa ini? Siswa akan bisa login kembali dari awal jika sebelumnya keluar/terputus.")) return;
-      
-      const teksAsli = btnEl.innerText;
-      btnEl.innerText = "⏳";
+    async function ubahPasswordAkunSiswa(idSiswa) {
+      const siswa = cacheBankPeserta.find(x => x.id === idSiswa);
+      if (!siswa) return;
+      const passBaru = prompt(`Ubah Password untuk ${siswa.nama} (berlaku untuk semua ujian):`, siswa.password);
+      if (passBaru === null) return;
+      const bersih = passBaru.trim();
+      if (!bersih) return alert("Password tidak boleh kosong!");
+
+      const { error } = await supabaseClient.from('akun_siswa').update({ password: bersih }).eq('id', idSiswa).eq('id_guru', currentUser.id);
+      if (error) return alert("Gagal mengubah password: " + error.message);
+      tarikBankPeserta();
+    }
+
+    async function hapusSatuAkunBank(idSiswa, btnEl) {
+      if (!confirm("PERINGATAN: Menghapus siswa dari Bank Peserta juga akan mengeluarkannya dari seluruh daftar ujian. Lanjutkan?")) return;
       btnEl.disabled = true;
-
-      try {
-        const { error } = await supabaseClient
-          .from('peserta_ujian')
-          .update({ status_mengerjakan: 'Belum' })
-          .eq('id', idPeserta)
-          .eq('id_guru', currentUser.id);
-
-        if (error) throw error;
-      } catch (err) {
-        alert("Gagal me-reset peserta: " + err.message);
-      }
-      
-      tarikDataPeserta();
+      btnEl.innerText = '⏳';
+      const { error } = await supabaseClient.from('akun_siswa').delete().eq('id', idSiswa).eq('id_guru', currentUser.id);
+      if (error) alert("Gagal menghapus: " + error.message);
+      tarikBankPeserta();
     }
 
-    async function hapusSatuPeserta(idPeserta, btnEl) {
-      if (!confirm("Yakin ingin menghapus peserta ini?")) return;
-      
-      const teksAsli = btnEl.innerText;
-      btnEl.innerText = "⏳";
-      btnEl.disabled = true;
-
-      try {
-        const { data, error } = await supabaseClient
-          .from('peserta_ujian')
-          .delete()
-          .eq('id', idPeserta)
-          .eq('id_guru', currentUser.id)
-          .select(); 
-
-        if (error) throw error;
-        
-        if (data && data.length === 0) {
-          alert("Aksi ditolak oleh server. Anda mungkin tidak memiliki izin untuk menghapus baris ini.");
-        }
-      } catch (err) {
-        alert("Terjadi kesalahan saat menghapus: " + err.message);
-      }
-      
-      tarikDataPeserta();
-    }
-
-    async function hapusSemuaPeserta() {
-      if (!confirm("PERINGATAN: Yakin ingin menghapus SELURUH peserta ujian ini? \nJika dihapus, ujian akan kembali ke Mode Token biasa (Siswa bisa mengetik nama bebas).")) return;
-      
-      const tbody = document.getElementById('bodyTabelPeserta');
-      tbody.innerHTML = '<tr><td colspan="9" class="text-center p-6 text-red-600 font-bold">Sedang menghapus semua peserta dari server... ⏳</td></tr>';
-      
-      try {
-        const { error } = await supabaseClient
-          .from('peserta_ujian')
-          .delete()
-          .eq('id_ujian', currentKelolaUjianId)
-          .eq('id_guru', currentUser.id)
-          .select(); 
-
-        if (error) throw error;
-      } catch (err) {
-        alert("Terjadi kesalahan saat menghapus semua data: " + err.message);
-      }
-
-      tarikDataPeserta();
+    async function hapusSemuaAkunBank() {
+      if (!confirm("PERINGATAN KERAS: Hapus SELURUH akun siswa di Bank Peserta Anda? Seluruh daftar peserta pada ujian Anda juga akan ikut terhapus!")) return;
+      const { error } = await supabaseClient.from('akun_siswa').delete().eq('id_guru', currentUser.id);
+      if (error) alert("Gagal menghapus semua: " + error.message);
+      tarikBankPeserta();
     }
 
     function unduhTemplateExcelPeserta() {
       const contohData = [
-        { "Nama Siswa": "Ahmad Budi", "NIS": "1001", "Username": "user1001", "Password": "123", "Kelas": "9A", "Asal Sekolah": "SMPN 1", "No Absen": "1", "Ruang": "R1", "No Peserta": "05-001" },
-        { "Nama Siswa": "Citra Lestari", "NIS": "1002", "Username": "user1002", "Password": "123", "Kelas": "9A", "Asal Sekolah": "SMPN 1", "No Absen": "2", "Ruang": "R1", "No Peserta": "05-002" },
-        { "Nama Siswa": "Siswa C (Tanpa Username)", "NIS": "1003", "Username": "", "Password": "", "Kelas": "9A", "Asal Sekolah": "SMPN 1", "No Absen": "3", "Ruang": "R1", "No Peserta": "05-003" }
+        { "Nama Siswa": "Ahmad Budi", "NIS": "1001", "Username": "smp5_1001", "Password": "123", "Kelas": "9A", "Asal Sekolah": "SMPN 5 Lumajang", "No Absen": "1", "Ruang": "R1", "No Peserta": "05-001" },
+        { "Nama Siswa": "Citra Lestari", "NIS": "1002", "Username": "smp5_1002", "Password": "123", "Kelas": "9A", "Asal Sekolah": "SMPN 5 Lumajang", "No Absen": "2", "Ruang": "R1", "No Peserta": "05-002" },
+        { "Nama Siswa": "Siswa C (Auto Username)", "NIS": "1003", "Username": "", "Password": "", "Kelas": "9B", "Asal Sekolah": "SMPN 5 Lumajang", "No Absen": "3", "Ruang": "R2", "No Peserta": "05-003" }
       ];
       const ws = XLSX.utils.json_to_sheet(contohData);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Format_Impor_Peserta");
-      XLSX.writeFile(wb, "Template_Impor_Peserta_Login.xlsx");
+      XLSX.utils.book_append_sheet(wb, ws, "Format_Bank_Peserta");
+      XLSX.writeFile(wb, "Template_Bank_Peserta_ExamCBT.xlsx");
     }
 
-    function imporExcelPeserta(event) {
+    function imporExcelBankPeserta(event) {
       const file = event.target.files[0];
       if (!file) return;
 
@@ -3958,82 +4032,381 @@ async function hapusJawabanSatuSiswa(idJawaban, btnEl) {
           const workbook = XLSX.read(data, { type: 'array' });
           const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
           const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
-
           if (rows.length === 0) return alert("File Excel kosong!");
 
-          const tbody = document.getElementById('bodyTabelPeserta');
-          tbody.innerHTML = `<tr><td colspan="9" class="text-center p-6 text-indigo-600 font-bold">Sedang mengimpor ${rows.length} siswa ke database. Mohon tunggu... ⏳</td></tr>`;
+          const seenUser = new Set();
+          const payloadArray = [];
+          for (let i = 0; i < rows.length; i++) {
+            const r = rows[i];
+            const nama = String(r["Nama Siswa"] || r["nama_siswa"] || r["Nama"] || '').trim();
+            if (!nama) continue;
+            const nis = String(r["NIS"] || r["nis"] || '').trim();
+            let username = String(r["Username"] || r["username"] || '').trim().replace(/\s/g, '');
+            if (!username) username = nis ? nis : `user${Math.floor(Math.random() * 900000) + 100000}`;
 
-          const payloadArray = rows.map(r => {
-            const namaSiswa = String(r["Nama Siswa"] || r["nama_siswa"] || r["Nama"] || 'Tanpa Nama').trim();
-            const nisInput = String(r["NIS"] || r["nis"] || '').trim();
-            
-            let usernameInput = String(r["Username"] || r["username"] || '').trim();
-            if (!usernameInput) {
-                usernameInput = nisInput ? nisInput : `user${Math.floor(Math.random() * 90000) + 10000}`;
+            const userLower = username.toLowerCase();
+            if (seenUser.has(userLower)) {
+              return alert(`GAGAL: Terdapat duplikasi Username "${username}" di dalam file Excel (baris ${i + 2}).`);
             }
+            seenUser.add(userLower);
 
-            return {
-              id_ujian: currentKelolaUjianId,
+            payloadArray.push({
               id_guru: currentUser.id,
-              nama_siswa: namaSiswa,
-              nis: nisInput,
-              username: usernameInput,
-              password: String(r["Password"] || r["password"] || '123456').trim(), 
+              nama: nama,
+              nis: nis,
+              username: username,
+              password: String(r["Password"] || r["password"] || '123456').trim(),
               kelas: String(r["Kelas"] || r["kelas"] || '').trim(),
-              asal_sekolah: String(r["Asal Sekolah"] || r["asal_sekolah"] || '').trim(),
+              instansi: String(r["Asal Sekolah"] || r["asal_sekolah"] || r["Instansi"] || '').trim(),
               no_absen: String(r["No Absen"] || r["no_absen"] || '').trim(),
               ruang: String(r["Ruang"] || r["ruang"] || '').trim(),
-              no_ujian: String(r["No Peserta"] || r["no_peserta"] || r["No Ujian"] || '').trim()
-            };
-          });
+              no_peserta: String(r["No Peserta"] || r["no_peserta"] || r["No Ujian"] || '').trim()
+            });
+          }
 
-          const { error } = await supabaseClient.from('peserta_ujian').insert(payloadArray);
+          if (payloadArray.length === 0) return alert("Tidak ada baris siswa valid di Excel.");
 
+          // Pisahkan akun yang sudah ada di Bank Guru ini vs akun baru
+          const mapLama = new Map(cacheBankPeserta.map(s => [s.username.toLowerCase(), s]));
+          const akunBaru = payloadArray.filter(p => !mapLama.has(p.username.toLowerCase()));
+          const jmlLewati = payloadArray.length - akunBaru.length;
+
+          if (akunBaru.length === 0) {
+            return alert(`Seluruh ${payloadArray.length} username di file Excel sudah ada di Bank Peserta Anda.`);
+          }
+
+          const tbody = document.getElementById('bodyTabelBankPeserta');
+          tbody.innerHTML = `<tr><td colspan="9" class="text-center p-6 text-indigo-600 font-bold">Mengimpor ${akunBaru.length} akun baru... ⏳</td></tr>`;
+
+          const { error } = await supabaseClient.from('akun_siswa').insert(akunBaru);
           if (error) {
             if (error.code === '23505') {
-              alert("GAGAL: Terdapat duplikasi Username dalam file Excel Anda, atau Username tersebut sudah terdaftar di ujian ini. Username harus unik per ujian.");
+              alert("GAGAL: Ada satu atau lebih Username yang sudah digunakan secara global oleh sekolah/guru lain!\n\nTips: Gunakan NISN atau tambahkan awalan kode sekolah pada Username (contoh: SMP5_1001).");
             } else {
-              alert("Gagal mengimpor peserta: " + error.message);
+              alert("Gagal mengimpor: " + error.message);
             }
           } else {
-            alert(`Berhasil mendaftarkan ${rows.length} siswa! Ujian ini sekarang otomatis masuk ke Mode Login.`);
+            alert(`✅ Berhasil menambahkan ${akunBaru.length} siswa baru ke Bank Peserta!` + (jmlLewati > 0 ? `\n(${jmlLewati} username yang sudah ada dilewati)` : ''));
           }
-          tarikDataPeserta();
+          tarikBankPeserta();
         } catch (err) {
-          alert("Gagal membaca file Excel: " + err.message);
-          tarikDataPeserta();
+          alert("Gagal membaca Excel: " + err.message);
+          tarikBankPeserta();
         }
         event.target.value = '';
       };
       reader.readAsArrayBuffer(file);
     }
 
-    function unduhKartuLoginPeserta() {
-      if (cacheDataPeserta.length === 0) return alert("Belum ada data.");
-      
-      const exportData = cacheDataPeserta.map(p => ({
-        "Nama Siswa": p.nama_siswa,
-        "Asal Sekolah": p.asal_sekolah || '-',
-        "Kelas": p.kelas || '-',
-		"No Absen": p.no_absen || '-',
-        "No Peserta": p.no_ujian || '-',
-        "NIS": p.nis || '-',
-        "Username Login": p.username,
-        "Password Login": p.password,
-        "Ruang": p.ruang || '-'
+    function unduhKartuLoginBank() {
+      if (cacheBankPeserta.length === 0) return alert("Bank Peserta masih kosong.");
+      const filterKelas = (document.getElementById('filterKelasBank')?.value || '').trim();
+      const sumber = filterKelas ? cacheBankPeserta.filter(s => (s.kelas || '').trim() === filterKelas) : cacheBankPeserta;
+      eksporExcelKartuLogin(sumber, filterKelas ? `Kartu_Login_Kelas_${filterKelas}.xlsx` : 'Kartu_Login_Bank_Peserta.xlsx');
+    }
+
+    function eksporExcelKartuLogin(listSiswa, namaFile) {
+      const exportData = listSiswa.map(s => ({
+        "Nama Siswa": s.nama,
+        "Asal Sekolah": s.instansi || '-',
+        "Kelas": s.kelas || '-',
+        "No Absen": s.no_absen || '-',
+        "No Peserta": s.no_peserta || '-',
+        "NIS": s.nis || '-',
+        "Username Login": s.username,
+        "Password Login": s.password,
+        "Ruang": s.ruang || '-'
       }));
-
       const ws = XLSX.utils.json_to_sheet(exportData);
-      
-      const colWidths = [
-          { wch: 25 }, { wch: 20 }, { wch: 10 }, { wch: 15 }, { wch: 15 }, { wch: 20 }, { wch: 15 }, { wch: 10 }, { wch: 10 }
-      ];
-      ws['!cols'] = colWidths;
-
+      ws['!cols'] = [{ wch: 25 }, { wch: 22 }, { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 14 }, { wch: 18 }, { wch: 14 }, { wch: 10 }];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Kartu_Login");
-      XLSX.writeFile(wb, "Kartu_Login_Peserta_CBT.xlsx");
+      XLSX.writeFile(wb, namaFile);
+    }
+
+    // --- 2. KELOLA PESERTA PER UJIAN (TABEL peserta_ujian JOIN akun_siswa) ---
+    function bukaKelolaPeserta(idUjian, namaUjian) {
+      if (!idUjian) return alert("ID Ujian tidak ditemukan.");
+      currentKelolaUjianId = idUjian;
+      currentKelolaNamaUjian = namaUjian || '-';
+      document.getElementById('kpNamaUjian').innerText = `Nama Ujian: ${currentKelolaNamaUjian}`;
+      document.getElementById('inputCariPeserta').value = '';
+      document.getElementById('toggleHapusSiswa').checked = false;
+      togglePanelPilihBank(false);
+      document.getElementById('modalKelolaPeserta').classList.remove('hidden');
+      tarikDataPeserta();
+    }
+
+    function tutupModalKelolaPeserta() {
+      document.getElementById('modalKelolaPeserta').classList.add('hidden');
+    }
+
+    async function togglePanelPilihBank(forceState = null) {
+      const panelDaftar = document.getElementById('panelDaftarPesertaUjian');
+      const panelPilih = document.getElementById('panelPilihDariBank');
+      const btnToggle = document.getElementById('btnTogglePilihBank');
+      const tampilPilih = forceState !== null ? forceState : panelPilih.classList.contains('hidden');
+
+      panelDaftar.classList.toggle('hidden', tampilPilih);
+      panelPilih.classList.toggle('hidden', !tampilPilih);
+      btnToggle.innerText = tampilPilih ? '← Lihat Daftar Ujian' : '➕ Pilih dari Bank Peserta';
+
+      if (tampilPilih) {
+        selectedBankIds.clear();
+        document.getElementById('cariPilihBank').value = '';
+        await tarikBankPeserta();
+        isiOpsiFilterKelas('filterKelasPilihBank');
+        renderTabelPilihBank();
+      }
+    }
+
+    function renderTabelPilihBank() {
+      const tbody = document.getElementById('bodyTabelPilihBank');
+      const filterKelas = (document.getElementById('filterKelasPilihBank')?.value || '').trim();
+      const keyword = (document.getElementById('cariPilihBank')?.value || '').toLowerCase();
+      const enrolledIds = new Set(cacheDataPeserta.map(p => p.id_siswa));
+
+      if (cacheBankPeserta.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center p-8 text-gray-500">
+          Bank Peserta masih kosong.<br>
+          <button type="button" onclick="tutupModalKelolaPeserta(); bukaBankPeserta();" class="mt-3 bg-indigo-600 text-white px-4 py-2 rounded-lg text-xs font-bold">Buka Menu Bank Peserta ➔</button>
+        </td></tr>`;
+        updateTombolSimpanBank();
+        return;
+      }
+
+      const filtered = cacheBankPeserta.filter(s => {
+        const matchKelas = !filterKelas || (s.kelas || '').trim() === filterKelas;
+        const matchKey = !keyword || (s.nama || '').toLowerCase().includes(keyword) || (s.username || '').toLowerCase().includes(keyword);
+        return matchKelas && matchKey;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center p-6 text-gray-400 italic">Tidak ada siswa yang cocok dengan filter.</td></tr>';
+        updateTombolSimpanBank();
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => {
+        const sudahIkut = enrolledIds.has(s.id);
+        const checked = selectedBankIds.has(s.id);
+        return `
+          <tr class="${sudahIkut ? 'bg-gray-50 opacity-70' : 'hover:bg-emerald-50 cursor-pointer'}" ${!sudahIkut ? `onclick="toggleCentangBank('${s.id}')"` : ''}>
+            <td class="p-2.5 border-b text-center">
+              <input type="checkbox" ${sudahIkut ? 'checked disabled' : (checked ? 'checked' : '')} onclick="event.stopPropagation(); ${!sudahIkut ? `toggleCentangBank('${s.id}')` : ''}" class="w-4 h-4 accent-emerald-600">
+            </td>
+            <td class="p-2.5 border-b font-bold text-gray-800">${escapeHtmlStr(s.nama)}</td>
+            <td class="p-2.5 border-b text-center">${escapeHtmlStr(s.kelas || '-')}</td>
+            <td class="p-2.5 border-b text-center font-bold text-indigo-700">${escapeHtmlStr(s.username)}</td>
+            <td class="p-2.5 border-b text-center text-xs text-gray-600">${escapeHtmlStr(s.instansi || '-')}</td>
+            <td class="p-2.5 border-b text-center">
+              ${sudahIkut ? '<span class="text-[10px] font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full">✓ Sudah Terdaftar</span>' : '<span class="text-[10px] text-gray-400">Belum masuk</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+      updateTombolSimpanBank();
+    }
+
+    function toggleCentangBank(idSiswa) {
+      if (selectedBankIds.has(idSiswa)) selectedBankIds.delete(idSiswa);
+      else selectedBankIds.add(idSiswa);
+      renderTabelPilihBank();
+    }
+
+    function pilihSemuaTampilBank(selectAll) {
+      const filterKelas = (document.getElementById('filterKelasPilihBank')?.value || '').trim();
+      const keyword = (document.getElementById('cariPilihBank')?.value || '').toLowerCase();
+      const enrolledIds = new Set(cacheDataPeserta.map(p => p.id_siswa));
+
+      cacheBankPeserta.forEach(s => {
+        if (enrolledIds.has(s.id)) return;
+        const matchKelas = !filterKelas || (s.kelas || '').trim() === filterKelas;
+        const matchKey = !keyword || (s.nama || '').toLowerCase().includes(keyword) || (s.username || '').toLowerCase().includes(keyword);
+        if (matchKelas && matchKey) {
+          if (selectAll) selectedBankIds.add(s.id);
+          else selectedBankIds.delete(s.id);
+        }
+      });
+      renderTabelPilihBank();
+    }
+
+    function updateTombolSimpanBank() {
+      const btn = document.getElementById('btnSimpanPilihBank');
+      if (!btn) return;
+      const n = selectedBankIds.size;
+      btn.innerText = n > 0 ? `✅ Masukkan (${n}) Siswa Terpilih ke Ujian Ini` : '✅ Masukkan Siswa Terpilih ke Ujian Ini';
+      btn.disabled = (n === 0);
+      btn.className = n > 0
+        ? 'bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-lg text-xs font-bold shadow cursor-pointer'
+        : 'bg-gray-300 text-gray-500 px-5 py-2 rounded-lg text-xs font-bold cursor-not-allowed';
+    }
+
+    async function simpanPilihanBankKeUjian() {
+      const ids = Array.from(selectedBankIds);
+      if (ids.length === 0) return;
+      const btn = document.getElementById('btnSimpanPilihBank');
+      btn.disabled = true;
+      btn.innerText = 'Menyimpan... ⏳';
+
+      const rows = ids.map(idSiswa => ({
+        id_ujian: currentKelolaUjianId,
+        id_siswa: idSiswa,
+        status_mengerjakan: 'Belum'
+      }));
+
+      const { error } = await supabaseClient
+        .from('peserta_ujian')
+        .upsert(rows, { onConflict: 'id_ujian,id_siswa', ignoreDuplicates: true });
+
+      if (error) {
+        alert("Gagal menambahkan peserta ke ujian: " + error.message);
+        updateTombolSimpanBank();
+        return;
+      }
+
+      selectedBankIds.clear();
+      togglePanelPilihBank(false);
+      await tarikDataPeserta();
+    }
+
+    async function tarikDataPeserta() {
+      if (!currentKelolaUjianId) return;
+      const tbody = document.getElementById('bodyTabelPeserta');
+      tbody.innerHTML = '<tr><td colspan="9" class="text-center p-6 text-indigo-600 font-bold">Sedang menarik data peserta... ⏳</td></tr>';
+
+      const { data, error } = await supabaseClient
+        .from('peserta_ujian')
+        .select('id, id_ujian, id_siswa, status_mengerjakan, waktu_mulai, waktu_selesai, akun_siswa(*)')
+        .eq('id_ujian', currentKelolaUjianId);
+
+      if (error) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center p-6 text-red-500 font-bold">Gagal memuat data: ${error.message}</td></tr>`;
+        return;
+      }
+
+      cacheDataPeserta = (data || [])
+        .filter(r => r.akun_siswa)
+        .map(r => ({
+          id: r.id,
+          id_ujian: r.id_ujian,
+          id_siswa: r.id_siswa,
+          status_mengerjakan: r.status_mengerjakan || 'Belum',
+          nama: r.akun_siswa.nama || '',
+          instansi: r.akun_siswa.instansi || '',
+          kelas: r.akun_siswa.kelas || '',
+          nis: r.akun_siswa.nis || '',
+          username: r.akun_siswa.username || '',
+          password: r.akun_siswa.password || '',
+          no_absen: r.akun_siswa.no_absen || '',
+          ruang: r.akun_siswa.ruang || '',
+          no_peserta: r.akun_siswa.no_peserta || ''
+        }))
+        .sort((a, b) => (a.kelas || '').localeCompare(b.kelas || '') || (a.nama || '').localeCompare(b.nama || ''));
+
+      renderTabelPeserta();
+    }
+
+    function renderTabelPeserta() {
+      const tbody = document.getElementById('bodyTabelPeserta');
+      const badgeMode = document.getElementById('badgeStatusPeserta');
+      const btnHapusSemua = document.getElementById('btnHapusSemuaPeserta');
+      const btnUnduhKartu = document.getElementById('btnUnduhKartuLogin');
+      const inputCari = document.getElementById('inputCariPeserta');
+      const kataKunci = inputCari ? inputCari.value.toLowerCase() : '';
+      const chkHapus = document.getElementById('toggleHapusSiswa');
+      const isHapusAktif = chkHapus ? chkHapus.checked : false;
+
+      document.getElementById('statJumlahPeserta').innerText = `${cacheDataPeserta.length} Siswa Terdaftar`;
+
+      if (cacheDataPeserta.length === 0) {
+        badgeMode.classList.add('hidden');
+        btnHapusSemua.classList.add('hidden');
+        btnUnduhKartu.classList.add('hidden');
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center p-8 text-gray-400 font-medium italic">Belum ada peserta di ujian ini.<br>Klik tombol <b>➕ Pilih dari Bank Peserta</b> di kanan atas untuk memasukkan siswa.</td></tr>';
+        return;
+      }
+
+      badgeMode.classList.remove('hidden');
+      btnUnduhKartu.classList.remove('hidden');
+      btnHapusSemua.classList.toggle('hidden', !isHapusAktif);
+
+      const dataDitampilkan = cacheDataPeserta.filter(p =>
+        (p.nama || '').toLowerCase().includes(kataKunci) ||
+        (p.nis || '').toLowerCase().includes(kataKunci) ||
+        (p.username || '').toLowerCase().includes(kataKunci) ||
+        (p.kelas || '').toLowerCase().includes(kataKunci) ||
+        (p.ruang || '').toLowerCase().includes(kataKunci)
+      );
+
+      if (dataDitampilkan.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center p-6 text-gray-500 font-bold">Pencarian "${escapeHtmlStr(kataKunci)}" tidak ditemukan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = dataDitampilkan.map((p, i) => {
+        let statusBadge = '<span class="bg-gray-100 text-gray-500 border border-gray-300 px-2 py-0.5 rounded text-[10px] font-bold">Belum Mulai</span>';
+        let tombolReset = '';
+        if (p.status_mengerjakan === 'Sedang Ujian') {
+          statusBadge = '<span class="bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded text-[10px] font-bold animate-pulse">⏳ Sedang Ujian</span>';
+          tombolReset = `<button onclick="resetStatusPeserta('${p.id}', this)" class="text-amber-600 hover:bg-amber-100 px-2 py-1 rounded text-xs font-bold border border-amber-300">🔄 Reset</button>`;
+        } else if (p.status_mengerjakan === 'Selesai') {
+          statusBadge = '<span class="bg-green-100 text-green-800 border border-green-300 px-2 py-0.5 rounded text-[10px] font-bold">✅ Selesai</span>';
+          tombolReset = `<button onclick="resetStatusPeserta('${p.id}', this)" class="text-amber-600 hover:bg-amber-100 px-2 py-1 rounded text-xs font-bold border border-amber-300">🔄 Reset</button>`;
+        }
+
+        const tombolHapus = isHapusAktif
+          ? `<button onclick="hapusSatuPeserta('${p.id}', this)" class="text-red-500 hover:bg-red-100 px-2.5 py-1 rounded text-xs font-bold border border-red-300" title="Keluarkan dari Ujian Ini">X</button>`
+          : '';
+
+        return `
+          <tr class="hover:bg-indigo-50">
+            <td class="p-3 border-b text-center text-gray-500 font-bold">${i + 1}</td>
+            <td class="p-3 border-b font-bold text-gray-800">${escapeHtmlStr(p.nama)}</td>
+            <td class="p-3 border-b text-center text-gray-600">${escapeHtmlStr(p.instansi || '-')}</td>
+            <td class="p-3 border-b text-center text-gray-600">${escapeHtmlStr(p.kelas || '-')}</td>
+            <td class="p-3 border-b text-center text-gray-600">${escapeHtmlStr(p.nis || '-')}</td>
+            <td class="p-3 border-b text-center font-black text-indigo-700 bg-indigo-50/50">${escapeHtmlStr(p.username)}</td>
+            <td class="p-3 border-b text-center font-mono text-gray-700 bg-gray-50">${escapeHtmlStr(p.password)}</td>
+            <td class="p-3 border-b text-center">${statusBadge}</td>
+            <td class="p-3 border-b text-center flex justify-center space-x-1.5">${tombolReset}${tombolHapus}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function resetStatusPeserta(idPeserta, btnEl) {
+      if (!confirm("Reset status siswa ini ke 'Belum' agar dapat mengerjakan ulang ujian ini?")) return;
+      btnEl.innerText = "⏳";
+      btnEl.disabled = true;
+      const { error } = await supabaseClient
+        .from('peserta_ujian')
+        .update({ status_mengerjakan: 'Belum', waktu_mulai: null, waktu_selesai: null })
+        .eq('id', idPeserta);
+      if (error) alert("Gagal reset: " + error.message);
+      tarikDataPeserta();
+    }
+
+    async function hapusSatuPeserta(idPeserta, btnEl) {
+      if (!confirm("Keluarkan siswa ini dari ujian ini? (Akun siswa di Bank Peserta tetap tersimpan)")) return;
+      btnEl.innerText = "⏳";
+      btnEl.disabled = true;
+      const { error } = await supabaseClient.from('peserta_ujian').delete().eq('id', idPeserta);
+      if (error) alert("Gagal mengeluarkan siswa: " + error.message);
+      tarikDataPeserta();
+    }
+
+    async function hapusSemuaPeserta() {
+      if (!confirm("Keluarkan SELURUH siswa dari ujian ini? (Akun di Bank Peserta tidak akan terhapus)")) return;
+      const { error } = await supabaseClient.from('peserta_ujian').delete().eq('id_ujian', currentKelolaUjianId);
+      if (error) alert("Gagal mengeluarkan semua peserta: " + error.message);
+      tarikDataPeserta();
+    }
+
+    function unduhKartuLoginPeserta() {
+      if (cacheDataPeserta.length === 0) return alert("Belum ada peserta.");
+      const namaBersih = (currentKelolaNamaUjian || 'Ujian').replace(/\s+/g, '_');
+      eksporExcelKartuLogin(cacheDataPeserta, `Kartu_Login_${namaBersih}.xlsx`);
     }
   </script>
 </body>
