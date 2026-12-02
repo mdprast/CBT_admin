@@ -475,61 +475,68 @@
     </div>
   </div>
   
-  <!-- Modal Generator Kode Terkunci Google Form (EXAMGF - Gratis / 0 Kredit) -->
-  <div id="modalKunciGForm" class="fixed inset-0 bg-black bg-opacity-75 hidden flex justify-center items-center z-[140] p-4">
+  <!-- Modal Buat / Edit Ujian Google Form Terintegrasi (Opsi A - Wajib Login Siswa) -->
+  <div id="modalUjianGForm" class="fixed inset-0 bg-black bg-opacity-75 hidden flex justify-center items-center z-[140] p-4">
     <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-xl relative max-h-[92vh] overflow-y-auto">
-      <button type="button" onclick="tutupModalKunciGForm()" class="absolute top-3 right-3 text-gray-400 hover:text-red-500 font-bold text-2xl">✕</button>
-      <h3 class="text-lg font-black text-purple-800 border-b pb-2 mb-3">🌐 Kunci Link Google Form dengan Token (Mode Exambro)</h3>
+      <button type="button" onclick="tutupModalUjianGForm()" class="absolute top-3 right-3 text-gray-400 hover:text-red-500 font-bold text-2xl">✕</button>
+      <h3 id="judulModalGForm" class="text-lg font-black text-purple-800 border-b pb-2 mb-3">🌐 Buat Ujian Google Form (Terintegrasi Login)</h3>
 
       <div class="bg-amber-50 border border-amber-300 rounded-lg p-3 mb-4 text-xs text-amber-900 space-y-1">
-        <p class="font-bold">⚠️ Syarat Wajib Pengaturan Google Form (Agar Tidak Minta Login Google):</p>
+        <p class="font-bold">⚠️ Syarat Wajib Setelan Google Form (Agar Tidak Minta Login Akun Google):</p>
         <ul class="list-disc ml-4 space-y-0.5">
-          <li>Matikan opsi <b>"Batasi ke 1 tanggapan"</b> (<i>Limit to 1 response</i>) di Setelan Google Form.</li>
+          <li>Matikan opsi <b>"Batasi ke 1 tanggapan"</b> (<i>Limit to 1 response</i>).</li>
           <li>Jangan gunakan tipe pertanyaan <b>"Upload file"</b> di dalam formulir.</li>
+          <li>URL asli disembunyikan server—siswa <b>wajib login</b> di Exam-CBT dan memasukkan <b>Token Ujian</b>.</li>
         </ul>
       </div>
 
-      <div class="space-y-3 text-sm">
+      <input type="hidden" id="gfEditId">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Link Google Form Publik *</label>
-          <input type="url" id="gfUrlInput" placeholder="https://docs.google.com/forms/d/e/... atau https://forms.gle/..." class="w-full border rounded-lg p-2.5 text-xs outline-none focus:border-purple-600">
+          <label class="block text-xs font-bold text-gray-700 mb-1">Nama Ujian *</label>
+          <input type="text" id="gfNamaInput" placeholder="Misal: UH IPA Bab 3" class="w-full border rounded-lg p-2 font-semibold outline-none focus:border-purple-600">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Mata Pelajaran *</label>
+          <input type="text" id="gfMapelInput" placeholder="Misal: IPA" class="w-full border rounded-lg p-2 outline-none focus:border-purple-600">
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="sm:col-span-1">
-            <label class="block text-xs font-bold text-red-600 mb-1">Token Buka Soal *</label>
-            <input type="text" id="gfTokenInput" placeholder="Misal: IPA2026" oninput="this.value=this.value.replace(/\s/g,'').toUpperCase()" class="w-full border-2 border-red-300 rounded-lg p-2 text-sm font-black uppercase text-red-700 outline-none focus:border-red-500">
-          </div>
-          <div class="sm:col-span-1">
-            <label class="block text-xs font-bold text-gray-700 mb-1">Nama Ujian (Opsional)</label>
-            <input type="text" id="gfJudulInput" placeholder="Misal: UH IPA 8A" class="w-full border rounded-lg p-2 text-xs outline-none focus:border-purple-600">
-          </div>
-          <div class="sm:col-span-1">
-            <label class="block text-xs font-bold text-gray-700 mb-1">Timer HP (Menit, Opsional)</label>
-            <input type="number" id="gfDurasiInput" min="0" placeholder="0 = Tanpa Timer" class="w-full border rounded-lg p-2 text-xs outline-none focus:border-purple-600">
-          </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-purple-800 mb-1">Link Google Form Publik *</label>
+          <input type="url" id="gfUrlInput" placeholder="https://docs.google.com/forms/d/e/... atau https://forms.gle/..." class="w-full border-2 border-purple-300 rounded-lg p-2 text-xs outline-none focus:border-purple-600">
         </div>
 
-        <button type="button" onclick="buatKodeGFormTerkunci()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 rounded-lg text-sm shadow transition">
-          🔒 Enkripsi &amp; Buat Kode Ujian (Gratis / 0 Kredit)
-        </button>
+        <div>
+          <label class="block text-xs font-bold text-blue-700 mb-1">Kode Ujian (Unik) *</label>
+          <input type="text" id="gfKodeInput" placeholder="Otomatis / Misal: GFIPA8" oninput="this.value=this.value.replace(/\s/g,'').toUpperCase()" class="w-full border-2 border-blue-300 rounded-lg p-2 font-black uppercase text-blue-800 outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-red-600 mb-1">Token Ujian (Buka Soal) *</label>
+          <input type="text" id="gfPinInput" placeholder="Misal: 112233" oninput="this.value=this.value.replace(/\s/g,'').toUpperCase()" class="w-full border-2 border-red-300 rounded-lg p-2 font-black uppercase text-red-700 outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Tanggal Ujian</label>
+          <input type="date" id="gfTanggalInput" class="w-full border rounded-lg p-2 text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Jam Dimulai</label>
+          <input type="time" id="gfJamInput" class="w-full border rounded-lg p-2 text-xs">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Durasi Timer (Menit, 0 = Bebas)</label>
+          <input type="number" id="gfDurasiInput" min="0" value="60" class="w-full border rounded-lg p-2 text-xs font-bold">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-purple-700 mb-1">Batas Waktu (Opsional)</label>
+          <input type="datetime-local" id="gfBatasInput" class="w-full border border-purple-300 bg-purple-50 rounded-lg p-2 text-xs">
+        </div>
       </div>
 
-      <!-- Area Hasil Kode EXAMGF -->
-      <div id="boxHasilGForm" class="hidden mt-4 pt-4 border-t space-y-2.5">
-        <label class="block text-xs font-black text-emerald-800 uppercase">✅ Kode Link Terkunci Siap Bagikan ke Siswa:</label>
-        <textarea id="gfOutputKode" rows="3" readonly class="w-full border-2 border-emerald-400 bg-emerald-50 rounded-lg p-2.5 font-mono text-xs text-emerald-950 select-all"></textarea>
-        <p class="text-[11px] text-gray-600 leading-relaxed">
-          ℹ️ URL asli Google Form tersembunyi di dalam kode ini, sehingga siswa <b>tidak bisa membukanya di Chrome luar</b>. Bagikan kode di atas lebih dulu, lalu sebutkan <b>Token Buka Soal</b> saat ujian dimulai.
-        </p>
-        <div class="flex flex-col sm:flex-row gap-2 pt-1">
-          <button type="button" onclick="salinKodeGForm(false)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-lg text-xs shadow">
-            📋 Salin Kode Saja
-          </button>
-          <button type="button" onclick="salinKodeGForm(true)" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-lg text-xs shadow">
-            💬 Salin Pesan Panduan Siswa (WA)
-          </button>
-        </div>
+      <div class="flex justify-end gap-2 mt-5 pt-3 border-t">
+        <button type="button" onclick="tutupModalUjianGForm()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-lg text-xs font-bold">Batal</button>
+        <button type="button" id="btnSimpanUjianGForm" onclick="simpanUjianGForm()" class="bg-purple-600 hover:bg-purple-700 text-white px-5 py-2 rounded-lg text-xs font-bold shadow">✓ Simpan Ujian Google Form</button>
       </div>
     </div>
   </div>
@@ -588,8 +595,8 @@
           <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
             <h2 class="text-xl font-bold">Daftar Riwayat Ujian Anda</h2>
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="bukaModalKunciGForm()" class="bg-purple-600 text-white px-4 py-2 rounded font-bold hover:bg-purple-700 shadow text-sm transition">
-                🌐 Kunci Link Google Form
+              <button type="button" onclick="bukaModalUjianGForm()" class="bg-purple-600 text-white px-4 py-2 rounded font-bold hover:bg-purple-700 shadow text-sm transition">
+                🌐 + Ujian Google Form
               </button>
               <button onclick="bukaGenerator()" class="bg-green-500 text-white px-4 py-2 rounded font-bold hover:bg-green-600 shadow text-sm transition">
                 + Buat Ujian Baru (1 Kredit)
@@ -2573,7 +2580,7 @@
       const newVal = document.getElementById(`link_${id}`).value.trim();
       let updateVal = newVal ? newVal : null;
       
-      if (updateVal && !updateVal.includes('drive.google.com') && !updateVal.includes('supabase.co') && !updateVal.includes('github')) {
+      if (updateVal && !updateVal.includes('drive.google.com') && !updateVal.includes('supabase.co') && !updateVal.includes('github')&& !updateVal.includes('docs.google.com') && !updateVal.includes('forms.gle')) {
         if (!confirm("Tautan tampaknya bukan dari Google Drive / Supabase / GitHub. Apakah Anda yakin ingin menyimpannya?")) return;
       }
 
@@ -2609,10 +2616,33 @@
       let htmlString = '';
       daftarUjianCache.forEach((u, index) => {
         let jadwalMulaiTeks = u.tanggal ? u.tanggal.replace('T', ' Jam ') : '-';
-        let isModeCBT = (u.mode_ujian === 'CBT') || (Array.isArray(u.detail_soal) && u.detail_soal.length > 0 && u.detail_soal[0].teks_soal !== undefined);
-        let badgeMode = isModeCBT
-          ? `<span class="text-[10px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded font-black border border-indigo-200">💻 NATIVE CBT</span>`
-          : `<span class="text-[10px] bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-black border border-blue-200">📄 MODE PDF</span>`;
+        let isModeGForm = String(u.mode_ujian || '').toUpperCase() === 'GFORM';
+        let isModeCBT = !isModeGForm && ((u.mode_ujian === 'CBT') || (Array.isArray(u.detail_soal) && u.detail_soal.length > 0 && u.detail_soal[0].teks_soal !== undefined));
+        let badgeMode = isModeGForm
+          ? `<span class="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded font-black border border-purple-300">🌐 GOOGLE FORM</span>`
+          : (isModeCBT
+            ? `<span class="text-[10px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded font-black border border-indigo-200">💻 NATIVE CBT</span>`
+            : `<span class="text-[10px] bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-black border border-blue-200">📄 MODE PDF</span>`);
+
+        const labelLink = isModeGForm ? '🌐 Link Google Form Publik:' : '🔗 Link Cloud Soal (.enc):';
+        const placeholderLink = isModeGForm ? 'https://docs.google.com/forms/d/e/...' : 'Paste link Google Drive / Cloud di sini...';
+        const infoLink = isModeGForm
+          ? 'Link tersembunyi di server & hanya terbuka di Exam-CBT setelah siswa login + isi Token Ujian.'
+          : 'Siswa otomatis mengunduh soal dari link ini menggunakan Kode Sinkronisasi Soal.';
+
+        const tombolBawah = isModeGForm
+          ? `
+              <button onclick="bukaKelolaPeserta('${u.id}', daftarUjianCache[${index}].nama_ujian)" class="flex-1 bg-indigo-600 text-white text-[11px] px-2 py-2 rounded font-bold hover:bg-indigo-700 shadow-sm transition" title="Pilih Peserta & Pantau Live">👥 Peserta &amp; Live</button>
+              <button onclick="bukaEditUjianGForm(${index})" class="bg-amber-100 text-amber-800 border border-amber-300 text-[11px] px-3 py-2 rounded font-bold hover:bg-amber-200 shadow-sm transition" title="Edit Jadwal & Link Google Form">✏️ Edit</button>
+              <button onclick="hapusUjian('${u.id}')" class="bg-red-100 text-red-700 text-[11px] px-2.5 py-2 rounded font-bold hover:bg-red-200 shadow-sm transition" title="Hapus Ujian Permanen">🗑️</button>
+            `
+          : `
+              <button onclick="bukaKelolaPeserta('${u.id}', daftarUjianCache[${index}].nama_ujian)" class="flex-1 bg-indigo-600 text-white text-[11px] px-2 py-2 rounded font-bold hover:bg-indigo-700 shadow-sm transition" title="Pendaftaran Akun Login Peserta">👥 Peserta</button>
+              <button onclick="lihatDetailDanNilai(${index})" class="flex-1 bg-blue-600 text-white text-[11px] px-2 py-2 rounded font-bold hover:bg-blue-700 shadow-sm transition">🏆 Nilai</button>
+              <button onclick="bukaModalDetailSoal(${index})" class="bg-teal-100 text-teal-800 text-[11px] px-2 py-2 rounded font-bold hover:bg-teal-200 shadow-sm transition" title="Lihat Kunci Jawaban">🔍 Kunci</button>
+              <button onclick="bukaEditUjian(${index})" class="bg-amber-100 text-amber-800 border border-amber-300 text-[11px] px-2 py-2 rounded font-bold hover:bg-amber-200 shadow-sm transition" title="Edit / Revisi Soal & Kunci (-1 Kredit)">✏️ Edit</button>
+              <button onclick="hapusUjian('${u.id}')" class="bg-red-100 text-red-700 text-[11px] px-2 py-2 rounded font-bold hover:bg-red-200 shadow-sm transition" title="Hapus Ujian Permanen">🗑️</button>
+            `;
 
         htmlString += `
           <div class="border p-4 rounded-lg bg-white shadow-md relative border-l-4 ${u.is_active ? 'border-green-500' : 'border-red-400'} transition duration-150">
@@ -2621,9 +2651,9 @@
                 <div class="mb-1">${badgeMode}</div>
                 <h4 class="font-bold text-lg text-blue-800 leading-tight">${u.nama_ujian}</h4>
                 <p class="text-sm text-gray-600">Mapel: <b>${u.mapel}</b></p>
-                <p class="text-xs text-blue-600 font-bold mt-1">🕒 Mulai: ${jadwalMulaiTeks}</p>
+                <p class="text-xs text-blue-600 font-bold mt-1">🕒 Mulai: ${jadwalMulaiTeks}${isModeGForm && u.waktu_menit ? ` • ⏱️ ${u.waktu_menit} Mnt` : ''}</p>
               </div>
-              
+
               <div class="flex flex-col items-center ml-2">
                 <span class="text-[10px] font-black ${u.is_active ? 'text-green-600' : 'text-red-500'} mb-1">${u.is_active ? 'AKTIF' : 'DITUTUP'}</span>
                 <label class="relative inline-flex items-center cursor-pointer" title="Geser untuk Buka/Tutup Ujian">
@@ -2634,12 +2664,12 @@
             </div>
 
             <div class="bg-blue-50 p-2 rounded border border-blue-100 mb-3 mt-2">
-              <label class="text-xs font-bold text-blue-800 block mb-1">🔗 Link Cloud Soal (.enc):</label>
+              <label class="text-xs font-bold text-blue-800 block mb-1">${labelLink}</label>
               <div class="flex items-center">
-                <input type="url" id="link_${u.id}" value="${u.link_soal || ''}" placeholder="Paste link Google Drive / Cloud di sini..." class="border border-blue-300 rounded p-1 text-xs flex-1 bg-white outline-none">
+                <input type="url" id="link_${u.id}" value="${u.link_soal || ''}" placeholder="${placeholderLink}" class="border border-blue-300 rounded p-1 text-xs flex-1 bg-white outline-none">
                 <button onclick="simpanLinkSoal('${u.id}', this)" class="ml-2 bg-blue-600 text-white text-xs px-3 py-1.5 rounded font-bold hover:bg-blue-700 transition shadow">Simpan Link</button>
               </div>
-              <p class="text-[10px] text-gray-500 mt-1 italic">Siswa otomatis mengunduh soal dari link ini menggunakan Kode Sinkronisasi Soal.</p>
+              <p class="text-[10px] text-gray-500 mt-1 italic">${infoLink}</p>
             </div>
 
             <div class="bg-purple-50 p-2 rounded border border-purple-100 mb-3 mt-2">
@@ -2649,8 +2679,8 @@
                 <button onclick="simpanBatasWaktu('${u.id}')" class="ml-2 bg-purple-600 text-white text-xs px-3 py-1.5 rounded font-bold hover:bg-purple-700 transition shadow">Simpan</button>
               </div>
             </div>
-			
-			<div class="bg-amber-50 p-2 rounded border border-amber-200 mb-3 flex justify-between items-center">
+
+            <div class="bg-amber-50 p-2 rounded border border-amber-200 mb-3 flex justify-between items-center">
               <div class="pr-2">
                 <span class="text-xs font-bold text-amber-900 block">🔁 Izinkan Mengulang Ujian</span>
                 <span class="text-[10px] text-amber-700">Siswa / Reviewer bisa kerjakan ulang tanpa reset</span>
@@ -2660,24 +2690,22 @@
                 <div class="w-10 h-5 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500 shadow-inner"></div>
               </label>
             </div>
-			
+
             <div class="flex space-x-2 mb-4">
-              <p class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded font-bold border border-blue-200 flex-1 text-center truncate" title="Kode Sinkronisasi Soal">🔑 Kode: ${u.token}</p>
+              <p class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded font-bold border border-blue-200 flex-1 text-center truncate" title="Kode Ujian">🔑 Kode: ${u.token}</p>
               <p class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded font-bold border border-red-200 flex-1 text-center truncate" title="Token Ujian">🔒 Token: ${u.pin || '-'}</p>
             </div>
 
             <div class="flex space-x-1.5 mt-2">
-              <button onclick="bukaKelolaPeserta('${u.id}', daftarUjianCache[${index}].nama_ujian)" class="flex-1 bg-indigo-600 text-white text-[11px] px-2 py-2 rounded font-bold hover:bg-indigo-700 shadow-sm transition" title="Pendaftaran Akun Login Peserta">👥 Peserta</button>
-              <button onclick="lihatDetailDanNilai(${index})" class="flex-1 bg-blue-600 text-white text-[11px] px-2 py-2 rounded font-bold hover:bg-blue-700 shadow-sm transition">🏆 Nilai</button>
-              <button onclick="bukaModalDetailSoal(${index})" class="bg-teal-100 text-teal-800 text-[11px] px-2 py-2 rounded font-bold hover:bg-teal-200 shadow-sm transition" title="Lihat Kunci Jawaban">🔍 Kunci</button>
-              <button onclick="bukaEditUjian(${index})" class="bg-amber-100 text-amber-800 border border-amber-300 text-[11px] px-2 py-2 rounded font-bold hover:bg-amber-200 shadow-sm transition" title="Edit / Revisi Soal & Kunci (-1 Kredit)">✏️ Edit</button>
-              <button onclick="hapusUjian('${u.id}')" class="bg-red-100 text-red-700 text-[11px] px-2 py-2 rounded font-bold hover:bg-red-200 shadow-sm transition" title="Hapus Ujian Permanen">🗑️</button>
+              ${tombolBawah}
             </div>
           </div>
         `;
       });
       wadah.innerHTML = htmlString;
     }
+
+    function bukaModalDetailSoal(index) {
 
     function bukaModalDetailSoal(index) {
       const u = daftarUjianCache[index];
@@ -4780,11 +4808,10 @@ async function hapusJawabanSatuSiswa(idJawaban, btnEl) {
       const tbody = document.getElementById('bodyTabelPeserta');
       tbody.innerHTML = '<tr><td colspan="9" class="text-center p-6 text-indigo-600 font-bold">Sedang menarik data peserta... ⏳</td></tr>';
 
-      const { data, error } = await supabaseClient
-        .from('peserta_ujian')
-        .select('id, id_ujian, id_siswa, status_mengerjakan, waktu_mulai, waktu_selesai, akun_siswa(*)')
-        .eq('id_ujian', currentKelolaUjianId);
-
+	const { data, error } = await supabaseClient
+     .from('peserta_ujian')
+     .select('id, id_ujian, id_siswa, status_mengerjakan, waktu_mulai, waktu_selesai, jml_pelanggaran, alasan_kumpul, akun_siswa(*)')
+     .eq('id_ujian', currentKelolaUjianId);
       if (error) {
         tbody.innerHTML = `<tr><td colspan="9" class="text-center p-6 text-red-500 font-bold">Gagal memuat data: ${error.message}</td></tr>`;
         return;
@@ -4805,7 +4832,9 @@ async function hapusJawabanSatuSiswa(idJawaban, btnEl) {
           password: r.akun_siswa.password || '',
           no_absen: r.akun_siswa.no_absen || '',
           ruang: r.akun_siswa.ruang || '',
-          no_peserta: r.akun_siswa.no_peserta || ''
+          no_peserta: r.akun_siswa.no_peserta || '',
+		  jml_pelanggaran: Number(r.jml_pelanggaran) || 0,
+		  alasan_kumpul: r.alasan_kumpul || 'Normal'
         }))
         .sort((a, b) => (a.kelas || '').localeCompare(b.kelas || '') || (a.nama || '').localeCompare(b.nama || ''));
 
@@ -4859,6 +4888,12 @@ async function hapusJawabanSatuSiswa(idJawaban, btnEl) {
           statusBadge = '<span class="bg-green-100 text-green-800 border border-green-300 px-2 py-0.5 rounded text-[10px] font-bold">✅ Selesai</span>';
           tombolReset = `<button onclick="resetStatusPeserta('${p.id}', this)" class="text-amber-600 hover:bg-amber-100 px-2 py-1 rounded text-xs font-bold border border-amber-300">🔄 Reset</button>`;
         }
+		
+		if (p.alasan_kumpul === 'Pelanggaran 3x' || p.jml_pelanggaran >= 3) {
+       statusBadge += `<br><span class="mt-0.5 inline-block bg-red-100 text-red-800 border border-red-300 px-1.5 py-0.5 rounded text-[9px] font-black">🚨 ${Math.max(3, p.jml_pelanggaran)}x Unpin</span>`;
+		} else if (p.jml_pelanggaran > 0) {
+       statusBadge += `<br><span class="mt-0.5 inline-block bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded text-[9px] font-bold">⚠️ ${p.jml_pelanggaran}x Unpin</span>`;
+     }
 
         const tombolHapus = isHapusAktif
           ? `<button onclick="bukaModalAksiHapusSatu('${p.id}')" class="text-red-600 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded text-xs font-bold border border-red-300" title="Keluarkan atau Hapus Permanen">🗑️</button>`
@@ -4886,7 +4921,7 @@ async function hapusJawabanSatuSiswa(idJawaban, btnEl) {
       btnEl.disabled = true;
       const { error } = await supabaseClient
         .from('peserta_ujian')
-        .update({ status_mengerjakan: 'Belum', waktu_mulai: null, waktu_selesai: null })
+        .update({ status_mengerjakan: 'Belum', waktu_mulai: null, waktu_selesai: null, jml_pelanggaran: 0, alasan_kumpul: 'Normal' })
         .eq('id', idPeserta);
       if (error) alert("Gagal reset: " + error.message);
       tarikDataPeserta();
@@ -5089,82 +5124,139 @@ async function hapusJawabanSatuSiswa(idJawaban, btnEl) {
     }
 	
 	// =========================================================================
-    // ALAT GRATIS: KUNCI LINK GOOGLE FORM DENGAN TOKEN (FORMAT EXAMGF:)
+    // BUAT & EDIT UJIAN GOOGLE FORM TERINTEGRASI (OPSI A - WAJIB LOGIN SISWA)
     // =========================================================================
-    function bukaModalKunciGForm() {
+    function bukaModalUjianGForm() {
+      const randKode = 'GF' + Math.random().toString(36).substring(2, 7).toUpperCase();
+      document.getElementById('gfEditId').value = '';
+      document.getElementById('judulModalGForm').innerText = '🌐 Buat Ujian Google Form (Terintegrasi Login)';
+      document.getElementById('btnSimpanUjianGForm').innerText = '✓ Simpan Ujian Google Form';
+
+      document.getElementById('gfNamaInput').value = '';
+      document.getElementById('gfMapelInput').value = '';
       document.getElementById('gfUrlInput').value = '';
-      document.getElementById('gfJudulInput').value = '';
-      document.getElementById('gfTokenInput').value = '';
-      document.getElementById('gfDurasiInput').value = '';
-      document.getElementById('gfOutputKode').value = '';
-      document.getElementById('boxHasilGForm').classList.add('hidden');
-      document.getElementById('modalKunciGForm').classList.remove('hidden');
-      setTimeout(() => document.getElementById('gfUrlInput')?.focus(), 50);
+      document.getElementById('gfKodeInput').value = randKode;
+      document.getElementById('gfPinInput').value = '';
+      document.getElementById('gfTanggalInput').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('gfJamInput').value = '07:30';
+      document.getElementById('gfDurasiInput').value = '60';
+      document.getElementById('gfBatasInput').value = '';
+
+      document.getElementById('modalUjianGForm').classList.remove('hidden');
+      setTimeout(() => document.getElementById('gfNamaInput')?.focus(), 50);
     }
 
-    function tutupModalKunciGForm() {
-      document.getElementById('modalKunciGForm').classList.add('hidden');
+    function bukaEditUjianGForm(index) {
+      const u = daftarUjianCache[index];
+      if (!u) return;
+
+      document.getElementById('gfEditId').value = u.id;
+      document.getElementById('judulModalGForm').innerText = `✏️ Edit Ujian Google Form (${u.nama_ujian})`;
+      document.getElementById('btnSimpanUjianGForm').innerText = '✓ Simpan Perubahan';
+
+      document.getElementById('gfNamaInput').value = u.nama_ujian || '';
+      document.getElementById('gfMapelInput').value = u.mapel || '';
+      document.getElementById('gfUrlInput').value = u.link_soal || '';
+      document.getElementById('gfKodeInput').value = u.token || '';
+      document.getElementById('gfPinInput').value = u.pin || '';
+
+      if (u.tanggal) {
+        const parts = u.tanggal.split('T');
+        document.getElementById('gfTanggalInput').value = parts[0] || '';
+        document.getElementById('gfJamInput').value = (parts[1] || '07:30').slice(0, 5);
+      } else {
+        document.getElementById('gfTanggalInput').value = '';
+        document.getElementById('gfJamInput').value = '';
+      }
+      document.getElementById('gfDurasiInput').value = u.waktu_menit !== undefined && u.waktu_menit !== null ? u.waktu_menit : 60;
+      document.getElementById('gfBatasInput').value = u.batas_waktu ? u.batas_waktu.slice(0, 16) : '';
+
+      document.getElementById('modalUjianGForm').classList.remove('hidden');
     }
 
-    function buatKodeGFormTerkunci() {
+    function tutupModalUjianGForm() {
+      document.getElementById('modalUjianGForm').classList.add('hidden');
+    }
+
+    async function simpanUjianGForm() {
+      const editId = document.getElementById('gfEditId').value.trim();
+      const namaUjian = document.getElementById('gfNamaInput').value.trim();
+      const mapel = document.getElementById('gfMapelInput').value.trim();
       let rawUrl = document.getElementById('gfUrlInput').value.trim();
-      const token = document.getElementById('gfTokenInput').value.trim().toUpperCase().replace(/\s/g, '');
-      const judul = document.getElementById('gfJudulInput').value.trim();
+      const kode = document.getElementById('gfKodeInput').value.trim().toUpperCase().replace(/\s/g, '');
+      const pin = document.getElementById('gfPinInput').value.trim().toUpperCase().replace(/\s/g, '');
+      const tglInput = document.getElementById('gfTanggalInput').value;
+      const jamInput = document.getElementById('gfJamInput').value;
+      const tanggal = (tglInput && jamInput) ? `${tglInput}T${jamInput}` : tglInput;
       const durasi = Math.max(0, parseInt(document.getElementById('gfDurasiInput').value) || 0);
+      const batasWaktu = document.getElementById('gfBatasInput').value || null;
 
-      if (!rawUrl) return alert("Link Google Form WAJIB diisi!");
+      if (!namaUjian || !mapel || !rawUrl || !kode || !pin) {
+        return alert("Nama Ujian, Mata Pelajaran, Link Google Form, Kode Ujian, dan Token Ujian WAJIB diisi!");
+      }
       if (!/^https?:\/\//i.test(rawUrl)) rawUrl = 'https://' + rawUrl;
 
       const lowerUrl = rawUrl.toLowerCase();
       if (!lowerUrl.includes('docs.google.com/forms') && !lowerUrl.includes('forms.gle')) {
         return alert("Tautan tidak valid! Gunakan link resmi Google Form (docs.google.com/forms/... atau forms.gle/...).");
       }
-      if (!token || token.length < 3) {
-        return alert("Token Buka Soal WAJIB diisi (minimal 3 karakter huruf/angka tanpa spasi)!");
+
+      const btn = document.getElementById('btnSimpanUjianGForm');
+      const teksAsli = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = 'Menyimpan... ⏳';
+
+      try {
+        if (!editId) {
+          const { data: resRpc, error: errRpc } = await supabaseClient.rpc('buat_ujian_gform', {
+            p_id_guru: currentUser.id,
+            p_nama_ujian: namaUjian,
+            p_mapel: mapel,
+            p_tanggal: tanggal,
+            p_token: kode,
+            p_pin: pin,
+            p_link_soal: rawUrl,
+            p_waktu_menit: durasi
+          });
+          if (errRpc) throw errRpc;
+          if (!resRpc || !resRpc.success) {
+            throw new Error(resRpc?.message || "Gagal membuat ujian Google Form.");
+          }
+          if (batasWaktu && resRpc.id) {
+            await supabaseClient.from('daftar_ujian').update({ batas_waktu: batasWaktu }).eq('id', resRpc.id);
+          }
+          tutupModalUjianGForm();
+          alert("✅ Ujian Google Form berhasil dibuat!\n\nLangkah selanjutnya: Klik tombol '👥 Peserta & Live' pada kartu ujian tersebut untuk memilih siswa dari Bank Peserta.");
+        } else {
+          const { error: errUpd } = await supabaseClient
+            .from('daftar_ujian')
+            .update({
+              nama_ujian: namaUjian,
+              mapel: mapel,
+              tanggal: tanggal,
+              token: kode,
+              pin: pin,
+              link_soal: rawUrl,
+              waktu_menit: durasi,
+              batas_waktu: batasWaktu
+            })
+            .eq('id', editId)
+            .eq('id_guru', currentUser.id);
+
+          if (errUpd) {
+            if (errUpd.code === '23505') throw new Error(`Kode Ujian "${kode}" sudah dipakai oleh ujian lain!`);
+            throw errUpd;
+          }
+          tutupModalUjianGForm();
+          alert("✅ Jadwal ujian Google Form berhasil diperbarui!");
+        }
+        await tarikDaftarUjian();
+      } catch (err) {
+        alert(err.message || "Gagal menyimpan ujian Google Form.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = teksAsli;
       }
-
-      const payload = {
-        url: rawUrl,
-        judul: judul || 'Ujian Google Form',
-        durasi: durasi
-      };
-
-      const encrypted = CryptoJS.AES.encrypt(JSON.stringify(payload), token).toString();
-      const kodeFinal = `EXAMGF:${encrypted}`;
-
-      document.getElementById('gfOutputKode').value = kodeFinal;
-      document.getElementById('boxHasilGForm').classList.remove('hidden');
-    }
-
-    function salinKodeGForm(denganTemplate) {
-      const kode = document.getElementById('gfOutputKode').value.trim();
-      if (!kode) return;
-
-      const judul = document.getElementById('gfJudulInput').value.trim() || 'Ujian Google Form';
-      const durasi = parseInt(document.getElementById('gfDurasiInput').value) || 0;
-      const infoDurasi = durasi > 0 ? `\n⏱️ Durasi: ${durasi} Menit` : '';
-
-      const teksSalin = denganTemplate
-        ? `📋 *${judul}*${infoDurasi}\n\n1. Buka aplikasi *Exam-CBT* lalu pilih tab *🌐 Form*.\n2. Tempelkan kode di bawah ini:\n\n${kode}\n\n3. Masukkan *Token Ujian* dari Pengawas saat ujian dimulai.`
-        : kode;
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(teksSalin).then(() => {
-          alert(denganTemplate ? "✅ Pesan panduan & kode berhasil disalin! (Token sengaja tidak ikut disalin agar aman)" : "✅ Kode EXAMGF berhasil disalin!");
-        }).catch(() => fallbackSalinTeks(teksSalin));
-      } else {
-        fallbackSalinTeks(teksSalin);
-      }
-    }
-
-    function fallbackSalinTeks(teks) {
-      const ta = document.createElement('textarea');
-      ta.value = teks;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      alert("✅ Berhasil disalin ke clipboard!");
     }
   </script>
 </body>
