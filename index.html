@@ -2683,7 +2683,7 @@
             <div class="bg-amber-50 p-2 rounded border border-amber-200 mb-3 flex justify-between items-center">
               <div class="pr-2">
                 <span class="text-xs font-bold text-amber-900 block">🔁 Izinkan Mengulang Ujian</span>
-                <span class="text-[10px] text-amber-700">Siswa / Reviewer bisa kerjakan ulang tanpa reset</span>
+                <span class="text-[10px] text-amber-700">Siswa bisa kerjakan ulang tanpa reset</span>
               </div>
               <label class="relative inline-flex items-center cursor-pointer flex-shrink-0" title="Geser agar siswa bisa mengerjakan ujian berulang kali tanpa reset">
                 <input type="checkbox" class="sr-only peer" ${u.izinkan_ulang ? 'checked' : ''} onchange="toggleIzinkanUlang('${u.id}', ${!!u.izinkan_ulang})">
@@ -5185,7 +5185,7 @@ async function hapusJawabanSatuSiswa(idJawaban, btnEl) {
       const pin = document.getElementById('gfPinInput').value.trim().toUpperCase().replace(/\s/g, '');
       const tglInput = document.getElementById('gfTanggalInput').value;
       const jamInput = document.getElementById('gfJamInput').value;
-      const tanggal = (tglInput && jamInput) ? `${tglInput}T${jamInput}` : tglInput;
+      const tanggal = tglInput ? tglInput : null;
       const durasi = Math.max(0, parseInt(document.getElementById('gfDurasiInput').value) || 0);
       const batasWaktu = document.getElementById('gfBatasInput').value || null;
 
