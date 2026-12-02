@@ -302,14 +302,14 @@
             <h4 class="font-bold text-indigo-900 text-sm">Terdaftar di Ujian Ini: <span id="statJumlahPeserta" class="text-indigo-600">0 Siswa</span></h4>
             <p class="text-xs text-indigo-700 mt-0.5">Impor Excel / Tambah Manual di sini otomatis tersinkron dengan <b>Bank Peserta</b> (Smart Sync). Mengeluarkan siswa di sini tidak menghapus akun di Bank Peserta.</p>
           </div>
-          <button onclick="hapusSemuaPeserta()" id="btnHapusSemuaPeserta" class="hidden bg-red-100 border border-red-300 text-red-700 px-3 py-1.5 text-xs rounded font-bold hover:bg-red-200 shadow-sm transition whitespace-nowrap">🗑️ Keluarkan Semua</button>
+          <button onclick="bukaModalHapusSemuaPeserta()" id="btnHapusSemuaPeserta" class="hidden bg-red-100 border border-red-300 text-red-700 px-3 py-1.5 text-xs rounded font-bold hover:bg-red-200 shadow-sm transition whitespace-nowrap">🗑️ Keluarkan / Hapus Semua</button>
         </div>
 
         <div class="mb-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
           <input type="text" id="inputCariPeserta" placeholder="🔍 Cari nama siswa, NIS, Username, Kelas, atau Ruang..." class="flex-1 w-full border-2 border-indigo-200 rounded-lg p-2 text-sm focus:border-indigo-600 outline-none" oninput="renderTabelPeserta()">
           <label class="inline-flex items-center cursor-pointer bg-red-50 border border-red-200 px-3 py-2 rounded-lg shadow-sm">
             <input type="checkbox" id="toggleHapusSiswa" class="w-4 h-4 mr-2 accent-red-600" onchange="renderTabelPeserta()">
-            <span class="text-xs font-bold text-red-700">Mode Keluarkan (X)</span>
+            <span class="text-xs font-bold text-red-700">Mode Keluarkan / Hapus</span>
           </label>
         </div>
 
@@ -379,6 +379,103 @@
     </div>
   </div>
 
+<!-- Modal Edit Biodata Lengkap Peserta (Bank Peserta) -->
+  <div id="modalEditSiswaBank" class="fixed inset-0 bg-black bg-opacity-75 hidden flex justify-center items-center z-[140] p-4">
+    <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-2xl relative">
+      <button type="button" onclick="tutupModalEditSiswa()" class="absolute top-3 right-3 text-gray-400 hover:text-red-500 font-bold text-2xl">✕</button>
+      <h3 class="text-lg font-black text-blue-800 border-b pb-2 mb-4">✏️ Edit Data Akun Peserta</h3>
+
+      <input type="hidden" id="editSiswaId">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Nama Lengkap *</label>
+          <input type="text" id="editSiswaNama" class="w-full border rounded-lg p-2 font-semibold outline-none focus:border-blue-600">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-indigo-700 mb-1">Username Unik *</label>
+          <input type="text" id="editSiswaUser" oninput="this.value=this.value.replace(/\s/g,'')" class="w-full border-2 border-indigo-300 rounded-lg p-2 font-bold outline-none focus:border-indigo-600">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Password *</label>
+          <input type="text" id="editSiswaPass" class="w-full border rounded-lg p-2 font-mono outline-none focus:border-blue-600">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Kelas</label>
+          <input type="text" id="editSiswaKelas" class="w-full border rounded-lg p-2 outline-none focus:border-blue-600">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">NIS / NISN</label>
+          <input type="text" id="editSiswaNis" class="w-full border rounded-lg p-2 outline-none focus:border-blue-600">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Asal Sekolah</label>
+          <input type="text" id="editSiswaInstansi" class="w-full border rounded-lg p-2 outline-none focus:border-blue-600">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">No. Absen</label>
+          <input type="text" id="editSiswaAbsen" class="w-full border rounded-lg p-2 outline-none focus:border-blue-600">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">Ruang</label>
+            <input type="text" id="editSiswaRuang" class="w-full border rounded-lg p-2 outline-none focus:border-blue-600">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">No. Peserta</label>
+            <input type="text" id="editSiswaNoPeserta" class="w-full border rounded-lg p-2 outline-none focus:border-blue-600">
+          </div>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-blue-800 bg-blue-50 border border-blue-200 rounded-lg p-2.5 mt-4">
+        ℹ️ Perubahan biodata, username, atau password di sini otomatis berlaku di <b>semua ujian</b> yang diikuti siswa ini.
+      </p>
+
+      <div class="flex justify-end gap-2 mt-4 pt-3 border-t">
+        <button type="button" onclick="tutupModalEditSiswa()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-lg text-xs font-bold">Batal</button>
+        <button type="button" id="btnSimpanEditSiswa" onclick="simpanEditSiswaBank()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg text-xs font-bold shadow">✓ Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pilihan Aksi: Keluarkan dari Ujian vs Hapus Akun Permanen -->
+  <div id="modalAksiHapusPeserta" class="fixed inset-0 bg-black bg-opacity-75 hidden flex justify-center items-center z-[140] p-4">
+    <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md relative">
+      <button type="button" onclick="tutupModalAksiHapus()" class="absolute top-3 right-3 text-gray-400 hover:text-red-500 font-bold text-xl">✕</button>
+      <h3 id="judulModalAksiHapus" class="text-lg font-black text-gray-900 mb-1">Pilih Tindakan Peserta</h3>
+      <p id="subModalAksiHapus" class="text-xs text-gray-600 mb-4 border-b pb-3">-</p>
+
+      <div class="space-y-3">
+        <!-- Opsi 1: Aman (Keluarkan dari ujian ini saja) -->
+        <button type="button" id="btnOpsiKeluarkan" onclick="eksekusiKeluarkanDariUjian()" class="w-full text-left p-3.5 rounded-xl border-2 border-amber-300 bg-amber-50 hover:bg-amber-100 transition group">
+          <div class="font-black text-sm text-amber-900 flex items-center justify-between">
+            <span>🚪 Keluarkan dari Ujian Ini Saja</span>
+            <span class="text-[10px] bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">AMAN</span>
+          </div>
+          <p id="descOpsiKeluarkan" class="text-xs text-amber-800 mt-1 leading-relaxed">
+            Siswa hanya dilepas dari ujian ini. Akun &amp; password tetap aman di Bank Peserta dan ujian lainnya.
+          </p>
+        </button>
+
+        <!-- Opsi 2: Berbahaya (Hapus permanen dari Bank Peserta & semua ujian) -->
+        <button type="button" id="btnOpsiHapusPermanen" onclick="eksekusiHapusPermanenAkun()" class="w-full text-left p-3.5 rounded-xl border-2 border-red-300 bg-red-50 hover:bg-red-100 transition group">
+          <div class="font-black text-sm text-red-800 flex items-center justify-between">
+            <span>🗑️ Hapus Akun Permanen</span>
+            <span class="text-[10px] bg-red-200 text-red-900 px-2 py-0.5 rounded-full">SEMUA UJIAN</span>
+          </div>
+          <p id="descOpsiHapusPermanen" class="text-xs text-red-700 mt-1 leading-relaxed">
+            Akun siswa dihapus permanen dari <b>Bank Peserta</b> dan otomatis terhapus dari seluruh jadwal ujian lain.
+          </p>
+        </button>
+      </div>
+
+      <div class="mt-4 pt-3 border-t flex justify-end">
+        <button type="button" onclick="tutupModalAksiHapus()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-lg text-xs font-bold">Batal</button>
+      </div>
+    </div>
+  </div>
+  
+  
   <div id="mainApp" class="hidden">
     <nav class="bg-white shadow relative z-10">
       <div class="max-w-7xl mx-auto px-4 flex justify-between h-16">
@@ -4010,7 +4107,8 @@ async function hapusJawabanSatuSiswa(idJawaban, btnEl) {
           <td class="p-3 border-b text-center font-mono text-gray-700 bg-gray-50">${escapeHtmlStr(s.password)}</td>
           <td class="p-3 border-b text-center text-xs text-gray-600">${escapeHtmlStr(s.ruang || '-')} / ${escapeHtmlStr(s.no_absen || '-')}</td>
           <td class="p-3 border-b text-center space-x-1">
-            <button onclick="ubahPasswordAkunSiswa('${s.id}')" class="bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 px-2 py-1 rounded text-xs font-bold" title="Ubah Password">🔑</button>
+            <button onclick="bukaModalEditSiswa('${s.id}')" class="bg-blue-100 hover:bg-blue-200 text-blue-800 border border-blue-300 px-2 py-1 rounded text-xs font-bold" title="Edit Biodata Siswa">✏️</button>
+            <button onclick="ubahPasswordAkunSiswa('${s.id}')" class="bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 px-2 py-1 rounded text-xs font-bold" title="Ubah Password Cepat">🔑</button>
             ${isHapus ? `<button onclick="hapusSatuAkunBank('${s.id}', this)" class="bg-red-100 hover:bg-red-200 text-red-600 border border-red-300 px-2.5 py-1 rounded text-xs font-bold" title="Hapus Permanen dari Bank Peserta">X</button>` : ''}
           </td>
         </tr>
@@ -4023,7 +4121,7 @@ async function hapusJawabanSatuSiswa(idJawaban, btnEl) {
       const password = document.getElementById('addSiswaPass').value.trim();
       const kelas = document.getElementById('addSiswaKelas').value.trim();
       const nis = document.getElementById('addSiswaNis').value.trim();
-      const instansi = document.getElementById('addSiswaInstansi').value.trim() || (document.getElementById('profInstansi')?.value.trim() || '');
+      const instansi = document.getElementById('addSiswaInstansi').value.trim();
       const no_absen = document.getElementById('addSiswaAbsen').value.trim();
       const ruang = document.getElementById('addSiswaRuang').value.trim();
       const no_peserta = document.getElementById('addSiswaNoPeserta').value.trim();
@@ -4655,7 +4753,7 @@ async function hapusJawabanSatuSiswa(idJawaban, btnEl) {
         }
 
         const tombolHapus = isHapusAktif
-          ? `<button onclick="hapusSatuPeserta('${p.id}', this)" class="text-red-500 hover:bg-red-100 px-2.5 py-1 rounded text-xs font-bold border border-red-300" title="Keluarkan dari Ujian Ini">X</button>`
+          ? `<button onclick="bukaModalAksiHapusSatu('${p.id}')" class="text-red-600 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded text-xs font-bold border border-red-300" title="Keluarkan atau Hapus Permanen">🗑️</button>`
           : '';
 
         return `
@@ -4686,21 +4784,195 @@ async function hapusJawabanSatuSiswa(idJawaban, btnEl) {
       tarikDataPeserta();
     }
 
-    async function hapusSatuPeserta(idPeserta, btnEl) {
-      if (!confirm("Keluarkan siswa ini dari ujian ini? (Akun siswa di Bank Peserta tetap tersimpan)")) return;
-      btnEl.innerText = "⏳";
-      btnEl.disabled = true;
-      const { error } = await supabaseClient.from('peserta_ujian').delete().eq('id', idPeserta);
-      if (error) alert("Gagal mengeluarkan siswa: " + error.message);
-      tarikDataPeserta();
+    // --- EDIT BIODATA LENGKAP AKUN SISWA (BANK PESERTA) ---
+    function bukaModalEditSiswa(idSiswa) {
+      const s = cacheBankPeserta.find(x => x.id === idSiswa);
+      if (!s) return alert("Data siswa tidak ditemukan.");
+
+      document.getElementById('editSiswaId').value = s.id;
+      document.getElementById('editSiswaNama').value = s.nama || '';
+      document.getElementById('editSiswaUser').value = s.username || '';
+      document.getElementById('editSiswaPass').value = s.password || '';
+      document.getElementById('editSiswaKelas').value = s.kelas || '';
+      document.getElementById('editSiswaNis').value = s.nis || '';
+      document.getElementById('editSiswaInstansi').value = s.instansi || '';
+      document.getElementById('editSiswaAbsen').value = s.no_absen || '';
+      document.getElementById('editSiswaRuang').value = s.ruang || '';
+      document.getElementById('editSiswaNoPeserta').value = s.no_peserta || '';
+
+      document.getElementById('modalEditSiswaBank').classList.remove('hidden');
+      setTimeout(() => document.getElementById('editSiswaNama')?.focus(), 50);
     }
 
-    async function hapusSemuaPeserta() {
-      if (!confirm("Keluarkan SELURUH siswa dari ujian ini? (Akun di Bank Peserta tidak akan terhapus)")) return;
-      const { error } = await supabaseClient.from('peserta_ujian').delete().eq('id_ujian', currentKelolaUjianId);
-      if (error) alert("Gagal mengeluarkan semua peserta: " + error.message);
-      tarikDataPeserta();
+    function tutupModalEditSiswa() {
+      document.getElementById('modalEditSiswaBank').classList.add('hidden');
     }
+
+    async function simpanEditSiswaBank() {
+      const id = document.getElementById('editSiswaId').value;
+      const nama = document.getElementById('editSiswaNama').value.trim();
+      const username = document.getElementById('editSiswaUser').value.trim();
+      const password = document.getElementById('editSiswaPass').value.trim();
+      const kelas = document.getElementById('editSiswaKelas').value.trim();
+      const nis = document.getElementById('editSiswaNis').value.trim();
+      const instansi = document.getElementById('editSiswaInstansi').value.trim();
+      const no_absen = document.getElementById('editSiswaAbsen').value.trim();
+      const ruang = document.getElementById('editSiswaRuang').value.trim();
+      const no_peserta = document.getElementById('editSiswaNoPeserta').value.trim();
+
+      if (!nama || !username || !password) {
+        return alert("Nama Lengkap, Username, dan Password WAJIB diisi!");
+      }
+
+      const btn = document.getElementById('btnSimpanEditSiswa');
+      const teksAsli = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = 'Menyimpan... ⏳';
+
+      try {
+        const { error } = await supabaseClient
+          .from('akun_siswa')
+          .update({ nama, username, password, kelas, nis, instansi, no_absen, ruang, no_peserta })
+          .eq('id', id)
+          .eq('id_guru', currentUser.id);
+
+        if (error) {
+          if (error.code === '23505') {
+            throw new Error(`GAGAL: Username "${username}" sudah digunakan oleh akun lain! Silakan gunakan kombinasi berbeda.`);
+          }
+          throw error;
+        }
+
+        tutupModalEditSiswa();
+        await tarikBankPeserta();
+        if (!document.getElementById('modalKelolaPeserta').classList.contains('hidden')) {
+          await tarikDataPeserta();
+        }
+        alert(`✅ Data "${nama}" berhasil diperbarui!`);
+      } catch (err) {
+        alert(err.message || "Gagal memperbarui data siswa.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = teksAsli;
+      }
+    }
+
+    // --- MODAL PILIHAN: KELUARKAN DARI UJIAN vs HAPUS PERMANEN ---
+    let targetAksiHapus = null;
+
+    function bukaModalAksiHapusSatu(idPeserta) {
+      const p = cacheDataPeserta.find(x => x.id === idPeserta);
+      if (!p) return;
+
+      targetAksiHapus = {
+        mode: 'single',
+        pesertaId: p.id,
+        siswaId: p.id_siswa,
+        nama: p.nama,
+        username: p.username
+      };
+
+      document.getElementById('judulModalAksiHapus').innerText = 'Tindakan untuk Peserta Ini';
+      document.getElementById('subModalAksiHapus').innerText = `Siswa: ${p.nama} (${p.username}) • Ujian: ${currentKelolaNamaUjian}`;
+      document.getElementById('descOpsiKeluarkan').innerHTML = 'Siswa hanya dilepas dari ujian ini. Akun &amp; password tetap aman di <b>Bank Peserta</b> dan ujian lainnya.';
+      document.getElementById('descOpsiHapusPermanen').innerHTML = 'Akun siswa ini dihapus permanen dari <b>Bank Peserta</b> dan otomatis terhapus dari <b>seluruh jadwal ujian lain</b>.';
+      document.getElementById('modalAksiHapusPeserta').classList.remove('hidden');
+    }
+
+    function bukaModalHapusSemuaPeserta() {
+      if (cacheDataPeserta.length === 0) return;
+      const total = cacheDataPeserta.length;
+
+      targetAksiHapus = {
+        mode: 'all',
+        total: total
+      };
+
+      document.getElementById('judulModalAksiHapus').innerText = `Tindakan untuk Semua (${total}) Peserta`;
+      document.getElementById('subModalAksiHapus').innerText = `Ujian: ${currentKelolaNamaUjian}`;
+      document.getElementById('descOpsiKeluarkan').innerHTML = `Mengeluarkan seluruh <b>${total} siswa</b> dari ujian ini saja. Akun mereka di <b>Bank Peserta</b> &amp; ujian lain tetap aman.`;
+      document.getElementById('descOpsiHapusPermanen').innerHTML = `<b>BERBAHAYA:</b> Menghapus permanen seluruh <b>${total} akun siswa</b> ujian ini dari <b>Bank Peserta</b> dan semua ujian lainnya (siswa kelas lain yang tidak ikut ujian ini tidak terpengaruh).`;
+      document.getElementById('modalAksiHapusPeserta').classList.remove('hidden');
+    }
+
+    function tutupModalAksiHapus() {
+      targetAksiHapus = null;
+      document.getElementById('modalAksiHapusPeserta').classList.add('hidden');
+    }
+
+    function setLoadingModalAksiHapus(isLoading) {
+      document.getElementById('btnOpsiKeluarkan').disabled = isLoading;
+      document.getElementById('btnOpsiHapusPermanen').disabled = isLoading;
+    }
+
+    async function eksekusiKeluarkanDariUjian() {
+      if (!targetAksiHapus || !currentKelolaUjianId) return;
+      setLoadingModalAksiHapus(true);
+
+      try {
+        if (targetAksiHapus.mode === 'single') {
+          const { error } = await supabaseClient
+            .from('peserta_ujian')
+            .delete()
+            .eq('id', targetAksiHapus.pesertaId);
+          if (error) throw error;
+        } else {
+          const { error } = await supabaseClient
+            .from('peserta_ujian')
+            .delete()
+            .eq('id_ujian', currentKelolaUjianId);
+          if (error) throw error;
+        }
+        tutupModalAksiHapus();
+        await tarikDataPeserta();
+      } catch (err) {
+        alert("Gagal mengeluarkan peserta: " + err.message);
+      } finally {
+        setLoadingModalAksiHapus(false);
+      }
+    }
+
+    async function eksekusiHapusPermanenAkun() {
+      if (!targetAksiHapus) return;
+
+      const pesanKonfirmasi = (targetAksiHapus.mode === 'single')
+        ? `PERINGATAN PERMANEN:\nYakin ingin menghapus akun "${targetAksiHapus.nama}" (${targetAksiHapus.username}) dari Bank Peserta dan SEMUA ujian?\n\nTindakan ini tidak dapat dibatalkan!`
+        : `PERINGATAN KERAS:\nYakin ingin MENGHAPUS PERMANEN seluruh ${targetAksiHapus.total} akun siswa di ujian ini dari Bank Peserta dan SEMUA jadwal ujian lain?\n\nTindakan ini tidak dapat dibatalkan!`;
+
+      if (!confirm(pesanKonfirmasi)) return;
+
+      setLoadingModalAksiHapus(true);
+      try {
+        if (targetAksiHapus.mode === 'single') {
+          const { error } = await supabaseClient
+            .from('akun_siswa')
+            .delete()
+            .eq('id', targetAksiHapus.siswaId)
+            .eq('id_guru', currentUser.id);
+          if (error) throw error;
+        } else {
+          const allSiswaIds = [...new Set(cacheDataPeserta.map(p => p.id_siswa).filter(Boolean))];
+          // Hapus per 100 ID agar tidak melampaui batas panjang URL REST API
+          for (let i = 0; i < allSiswaIds.length; i += 100) {
+            const batch = allSiswaIds.slice(i, i + 100);
+            const { error } = await supabaseClient
+              .from('akun_siswa')
+              .delete()
+              .in('id', batch)
+              .eq('id_guru', currentUser.id);
+            if (error) throw error;
+          }
+        }
+        tutupModalAksiHapus();
+        await tarikBankPeserta();
+        await tarikDataPeserta();
+      } catch (err) {
+        alert("Gagal menghapus akun permanen: " + err.message);
+      } finally {
+        setLoadingModalAksiHapus(false);
+      }
+    }
+	
 
     function unduhKartuLoginPeserta() {
       if (cacheDataPeserta.length === 0) return alert("Belum ada peserta.");
