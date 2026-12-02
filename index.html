@@ -857,6 +857,7 @@
                   <th class="p-4 text-center cursor-pointer hover:bg-gray-200 transition" onclick="sortTable('ruang')">Ruang ⇕</th>
                   <th class="p-4 text-center cursor-pointer hover:bg-gray-200 transition" onclick="sortTable('durasi')">Durasi ⇕</th>
                   <th class="p-4 text-center cursor-pointer hover:bg-gray-200 transition" onclick="sortTable('created_at')">Waktu Kumpul ⇕</th>
+				  <th class="p-4 text-center cursor-pointer hover:bg-gray-200 transition" onclick="sortTable('jml_pelanggaran')" title="Urutkan Jumlah Pelanggaran">Integritas / Unpin ⇕</th>
                   <th class="p-4 text-center cursor-pointer hover:bg-gray-200 transition" onclick="sortTable('skor')">Nilai Akhir ⇕</th>
                 </tr>
               </thead>
@@ -2484,6 +2485,13 @@
       tarikDaftarUjian();
     }
 
+	async function toggleIzinkanUlang(id, currentStatus) {
+      const newStatus = !currentStatus;
+      const { error } = await supabaseClient.from('daftar_ujian').update({ izinkan_ulang: newStatus }).eq('id', id);
+      if (error) alert("Gagal mengubah pengaturan ulang ujian: " + error.message);
+      tarikDaftarUjian();
+    }
+	
     async function simpanBatasWaktu(id) {
       const newVal = document.getElementById(`batas_${id}`).value;
       let updateVal = newVal ? newVal : null;
@@ -2576,7 +2584,18 @@
                 <button onclick="simpanBatasWaktu('${u.id}')" class="ml-2 bg-purple-600 text-white text-xs px-3 py-1.5 rounded font-bold hover:bg-purple-700 transition shadow">Simpan</button>
               </div>
             </div>
-
+			
+			<div class="bg-amber-50 p-2 rounded border border-amber-200 mb-3 flex justify-between items-center">
+              <div class="pr-2">
+                <span class="text-xs font-bold text-amber-900 block">🔁 Izinkan Mengulang Ujian</span>
+                <span class="text-[10px] text-amber-700">Siswa / Reviewer bisa kerjakan ulang tanpa reset</span>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer flex-shrink-0" title="Geser agar siswa bisa mengerjakan ujian berulang kali tanpa reset">
+                <input type="checkbox" class="sr-only peer" ${u.izinkan_ulang ? 'checked' : ''} onchange="toggleIzinkanUlang('${u.id}', ${!!u.izinkan_ulang})">
+                <div class="w-10 h-5 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500 shadow-inner"></div>
+              </label>
+            </div>
+			
             <div class="flex space-x-2 mb-4">
               <p class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded font-bold border border-blue-200 flex-1 text-center truncate" title="Kode Sinkronisasi Soal">🔑 Kode: ${u.token}</p>
               <p class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded font-bold border border-red-200 flex-1 text-center truncate" title="Token Ujian">🔒 Token: ${u.pin || '-'}</p>
@@ -3630,7 +3649,7 @@
       document.getElementById('btnToggleTabel').className = "bg-purple-600 text-white px-4 py-2 rounded font-bold hover:bg-purple-700 shadow mr-2 transition";
       document.getElementById('judulTabelNilai').innerHTML = 'Daftar Peringkat Nilai <span class="text-xs font-normal text-gray-500 ml-2">(Klik judul tabel untuk mengurutkan)</span>';
 
-      document.getElementById('nilaiBody').innerHTML = '<tr><td colspan="9" class="text-center p-4 text-blue-600 font-bold">Sedang menarik data dari server...</td></tr>';
+      document.getElementById('nilaiBody').innerHTML = '<tr><td colspan="10" class="text-center p-4 text-blue-600 font-bold">Sedang menarik data dari server...</td></tr>';
 
       const { data, error } = await supabaseClient
         .from('jawaban_siswa')
@@ -3660,7 +3679,7 @@
         if (valA == null) valA = '';
         if (valB == null) valB = '';
 
-        if (col === 'durasi' || col === 'skor' || col === 'rank' || col === 'no_absen') {
+        if (col === 'durasi' || col === 'skor' || col === 'rank' || col === 'no_absen' || col === 'jml_pelanggaran') {
           valA = Number(valA) || 0;
           valB = Number(valB) || 0;
           return sortAsc ? valA - valB : valB - valA;
@@ -3789,23 +3808,41 @@
       let totalSkor = 0, lulus = 0, gagal = 0;
 
      if (dataNilaiGlobal.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" class="text-center p-6 text-gray-500 font-bold italic">Belum ada nilai yang masuk. Menunggu siswa mengirimkan ujian...</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center p-6 text-gray-500 font-bold italic">Belum ada nilai yang masuk. Menunggu siswa mengirimkan ujian...</td></tr>';
       } else {
         let htmlStr = '';
-        
-        // Cek apakah toggle hapus aktif
+
         const chkHapusJawaban = document.getElementById('toggleHapusJawaban');
         const isModeHapusJwb = chkHapusJawaban ? chkHapusJawaban.checked : false;
 
         dataNilaiGlobal.forEach((row) => {
           totalSkor += row.skor;
-          if (row.skor >= kkm) lulus++; else gagal++; 
+          if (row.skor >= kkm) lulus++; else gagal++;
 
           const durasiTotal = row.durasi || 0;
           const mnt = Math.floor(durasiTotal / 60);
           const dtk = durasiTotal % 60;
           const teksDurasi = durasiTotal > 0 ? `${mnt}m ${dtk}s` : '-';
-          
+
+          const percobaanKe = Number(row.percobaan_ke) || 1;
+          const badgePercobaan = `<span class="ml-1.5 inline-block text-[10px] px-1.5 py-0.5 rounded font-bold ${percobaanKe > 1 ? 'bg-indigo-100 text-indigo-800 border border-indigo-300' : 'bg-gray-100 text-gray-500'}">Ke-${percobaanKe}</span>`;
+
+          const jmlUnpin = Number(row.jml_pelanggaran) || 0;
+          const alasanKumpul = row.alasan_kumpul || 'Normal';
+          let badgeIntegritas = '';
+          if (alasanKumpul === 'Pelanggaran 3x' || jmlUnpin >= 3) {
+            badgeIntegritas = `<span class="inline-block bg-red-100 text-red-800 border border-red-300 px-2 py-0.5 rounded text-[11px] font-black">🚨 ${Math.max(3, jmlUnpin)}x (Auto-Kumpul)</span>`;
+          } else if (jmlUnpin > 0) {
+            const extraWaktu = alasanKumpul === 'Waktu Habis'
+              ? '<br><span class="text-[10px] text-purple-700 font-bold">⏰ Waktu Habis</span>'
+              : '';
+            badgeIntegritas = `<span class="inline-block bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded text-[11px] font-bold">⚠️ ${jmlUnpin}x Keluar</span>${extraWaktu}`;
+          } else if (alasanKumpul === 'Waktu Habis') {
+            badgeIntegritas = `<span class="inline-block bg-purple-100 text-purple-800 border border-purple-300 px-2 py-0.5 rounded text-[11px] font-bold">⏰ Waktu Habis (0x)</span>`;
+          } else {
+            badgeIntegritas = `<span class="inline-block bg-green-100 text-green-800 border border-green-300 px-2 py-0.5 rounded text-[11px] font-bold">✅ Aman (0x)</span>`;
+          }
+
           let actionHapus = '';
           if (isModeHapusJwb) {
             actionHapus = `<br><button onclick="hapusJawabanSatuSiswa('${row.id}', this)" class="mt-1 bg-red-100 hover:bg-red-200 text-red-600 border border-red-300 rounded px-2 py-0.5 text-[10px] font-black shadow-sm">HAPUS JAWABAN</button>`;
@@ -3814,13 +3851,14 @@
           htmlStr += `
             <tr class="hover:bg-blue-50">
               <td class="p-4 text-center font-bold text-gray-400">#${row.rank}</td>
-              <td class="p-4 font-bold text-blue-900">${row.nama_siswa} ${actionHapus}</td>
+              <td class="p-4 font-bold text-blue-900">${row.nama_siswa}${badgePercobaan}${actionHapus}</td>
               <td class="p-4 text-gray-600">${row.asal_sekolah || '-'}</td>
               <td class="p-4 font-semibold text-gray-600">${row.kelas || '-'}</td>
               <td class="p-4 text-center">${row.no_absen || '-'}</td>
               <td class="p-4 text-center">${row.ruang || '-'}</td>
               <td class="p-4 text-center text-sm font-semibold text-purple-600">${teksDurasi}</td>
               <td class="p-4 text-center text-sm text-gray-500">${new Date(row.created_at).toLocaleString('id-ID')}</td>
+              <td class="p-4 text-center">${badgeIntegritas}</td>
               <td class="p-4 font-extrabold text-center text-xl ${row.skor >= kkm ? 'text-green-600' : 'text-red-600'}">${row.skor}</td>
             </tr>
           `;
@@ -3979,6 +4017,9 @@ async function hapusJawabanSatuSiswa(idJawaban, btnEl) {
           "Nilai Akhir": d.skor,
           "Durasi Pengerjaan": `${mnt} Menit ${dtk} Detik`,
           "Waktu Kumpul": new Date(d.created_at).toLocaleString('id-ID'),
+		  "Percobaan Ke": Number(d.percobaan_ke) || 1,
+          "Jml Pelanggaran (Unpin)": Number(d.jml_pelanggaran) || 0,
+          "Status Kumpul": d.alasan_kumpul || 'Normal',
           "Mapel": d.mapel,
           "Kode Sinkronisasi Soal": d.token_ujian
         };
