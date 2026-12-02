@@ -2193,6 +2193,27 @@
       XLSX.writeFile(wb, "Template_Impor_Soal_ExamCBT.xlsx");
     }
 
+	function bersihkanTagHtmlTeks(rawText) {
+      if (rawText === null || rawText === undefined) return '';
+      let teks = String(rawText);
+
+      // 1. Ubah variasi tag ganti baris (<br>, <br/>, <br />, </br>, <\br>, &lt;br&gt;) menjadi baris baru (\n)
+      teks = teks.replace(/&lt;[\/\\]?br\s*[\/\\]?&gt;/gi, '\n');
+      teks = teks.replace(/<[\/\\]?br\s*[\/\\]?>/gi, '\n');
+
+      // 2. Ubah penutup paragraf/daftar menjadi baris baru dan hapus tag pembukanya
+      teks = teks.replace(/<[\/\\](p|div|li|tr)>/gi, '\n');
+      teks = teks.replace(/<(p|div|ul|ol|li|tr)(?:\s+(?:class|style|id|align)\s*=[^>]*)?>/gi, '');
+
+      // 3. Hapus tag format HTML sederhana dari AI tanpa mengganggu tanda < atau > pada rumus matematika
+      teks = teks.replace(/<[\/\\]?(b|strong|i|em|u|span)>/gi, '');
+      teks = teks.replace(/<span\s+(?:class|style|id)\s*=[^>]*>/gi, '');
+
+      // 4. Rapikan karakter newline Windows dan spasi di sekitar pergantian baris
+      teks = teks.replace(/\r\n/g, '\n').replace(/[ \t]*\n[ \t]*/g, '\n').replace(/\n{3,}/g, '\n\n');
+      return teks.trim();
+    }
+	
     function imporExcelCBT(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -2216,7 +2237,7 @@
 
           rows.forEach((r) => {
             const kodeW = String(r.Kode_Wacana || '').trim();
-            const teksW = String(r.Teks_Wacana || '').trim();
+            const teksW = bersihkanTagHtmlTeks(r.Teks_Wacana || '');
             if (kodeW) {
               let existingW = daftarWacanaCBT.find(w => w.id_wacana === kodeW);
               if (!existingW) {
@@ -2227,11 +2248,11 @@
             }
 
             const tipe = String(r.Tipe_Soal || 'pg_4').trim().toLowerCase();
-            const col1 = String(r.Opsi_A_Atau_Pernyataan_1 !== undefined ? r.Opsi_A_Atau_Pernyataan_1 : (r.Opsi_A || ''));
-            const col2 = String(r.Opsi_B_Atau_Pernyataan_2 !== undefined ? r.Opsi_B_Atau_Pernyataan_2 : (r.Opsi_B || ''));
-            const col3 = String(r.Opsi_C_Atau_Pernyataan_3 !== undefined ? r.Opsi_C_Atau_Pernyataan_3 : (r.Opsi_C || ''));
-            const col4 = String(r.Opsi_D_Atau_Pernyataan_4 !== undefined ? r.Opsi_D_Atau_Pernyataan_4 : (r.Opsi_D || ''));
-            const col5 = String(r.Opsi_E_Atau_Pernyataan_5 !== undefined ? r.Opsi_E_Atau_Pernyataan_5 : (r.Opsi_E || ''));
+            const col1 = bersihkanTagHtmlTeks(r.Opsi_A_Atau_Pernyataan_1 !== undefined ? r.Opsi_A_Atau_Pernyataan_1 : (r.Opsi_A || ''));
+            const col2 = bersihkanTagHtmlTeks(r.Opsi_B_Atau_Pernyataan_2 !== undefined ? r.Opsi_B_Atau_Pernyataan_2 : (r.Opsi_B || ''));
+            const col3 = bersihkanTagHtmlTeks(r.Opsi_C_Atau_Pernyataan_3 !== undefined ? r.Opsi_C_Atau_Pernyataan_3 : (r.Opsi_C || ''));
+            const col4 = bersihkanTagHtmlTeks(r.Opsi_D_Atau_Pernyataan_4 !== undefined ? r.Opsi_D_Atau_Pernyataan_4 : (r.Opsi_D || ''));
+            const col5 = bersihkanTagHtmlTeks(r.Opsi_E_Atau_Pernyataan_5 !== undefined ? r.Opsi_E_Atau_Pernyataan_5 : (r.Opsi_E || ''));
 
             const opsiArr = [
               { kode: 'A', teks: col1, img: '' },
@@ -2244,11 +2265,11 @@
             const pernyataanTF = [col1, col2, col3, col4, col5];
             const jodohKiri = [col1, col2, col3, col4, col5];
             const jodohKanan = [
-              String(r.Jodoh_Kanan_A || ''),
-              String(r.Jodoh_Kanan_B || ''),
-              String(r.Jodoh_Kanan_C || ''),
-              String(r.Jodoh_Kanan_D || ''),
-              String(r.Jodoh_Kanan_E || '')
+              bersihkanTagHtmlTeks(r.Jodoh_Kanan_A || ''),
+              bersihkanTagHtmlTeks(r.Jodoh_Kanan_B || ''),
+              bersihkanTagHtmlTeks(r.Jodoh_Kanan_C || ''),
+              bersihkanTagHtmlTeks(r.Jodoh_Kanan_D || ''),
+              bersihkanTagHtmlTeks(r.Jodoh_Kanan_E || '')
             ];
 
             const rawParsial = String(r.Skor_Parsial || '').trim().toUpperCase();
@@ -2257,7 +2278,7 @@
             daftarSoalCBT.push(buatObjekSoalCBTDefault({
               type: tipe,
               id_wacana: kodeW,
-              teks_soal: String(r.Teks_Soal || ''),
+              teks_soal: bersihkanTagHtmlTeks(r.Teks_Soal || ''),
               opsi: opsiArr,
               pernyataan_tf: pernyataanTF,
               jodoh_kiri: jodohKiri,
@@ -4213,7 +4234,7 @@ async function hapusJawabanSatuSiswa(idJawaban, btnEl) {
       const password = document.getElementById('kpAddPass').value.trim();
       const kelas = document.getElementById('kpAddKelas').value.trim();
       const nis = document.getElementById('kpAddNis').value.trim();
-      const instansi = document.getElementById('kpAddInstansi').value.trim() || (document.getElementById('profInstansi')?.value.trim() || '');
+	  const instansi = document.getElementById('kpAddInstansi').value.trim();		
       const no_absen = document.getElementById('kpAddAbsen').value.trim();
       const ruang = document.getElementById('kpAddRuang').value.trim();
       const no_peserta = document.getElementById('kpAddNoPeserta').value.trim();
