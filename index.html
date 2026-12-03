@@ -920,18 +920,18 @@
           
           <div id="containerPeringkat" class="overflow-x-auto block">
             <table class="min-w-full text-left" id="tabelNilai">
-              <thead class="bg-gray-100 border-b">
+              <thead class="bg-gray-100 border-b text-xs sm:text-sm">
                 <tr>
-                  <th class="p-4 w-12 cursor-pointer hover:bg-gray-200 transition" onclick="sortTable('rank')" title="Urutkan Peringkat">Rank ⇕</th>
-                  <th class="p-4 cursor-pointer hover:bg-gray-200 transition" onclick="sortTable('nama_siswa')" title="Urutkan Abjad">Nama Siswa ⇕</th>
-                  <th class="p-4 cursor-pointer hover:bg-gray-200 transition" onclick="sortTable('asal_sekolah')" title="Urutkan Sekolah">Sekolah ⇕</th>
-                  <th class="p-4 cursor-pointer hover:bg-gray-200 transition" onclick="sortTable('kelas')" title="Urutkan Kelas">Kelas ⇕</th>
-                  <th class="p-4 text-center cursor-pointer hover:bg-gray-200 transition" onclick="sortTable('no_absen')">No. Absen ⇕</th>
-                  <th class="p-4 text-center cursor-pointer hover:bg-gray-200 transition" onclick="sortTable('ruang')">Ruang ⇕</th>
-                  <th class="p-4 text-center cursor-pointer hover:bg-gray-200 transition" onclick="sortTable('durasi')">Durasi ⇕</th>
-                  <th class="p-4 text-center cursor-pointer hover:bg-gray-200 transition" onclick="sortTable('created_at')">Waktu Kumpul ⇕</th>
-				  <th class="p-4 text-center cursor-pointer hover:bg-gray-200 transition" onclick="sortTable('jml_pelanggaran')" title="Urutkan Jumlah Pelanggaran">Integritas / Unpin ⇕</th>
-                  <th class="p-4 text-center cursor-pointer hover:bg-gray-200 transition" onclick="sortTable('skor')">Nilai Akhir ⇕</th>
+                  <th data-sort="rank" class="th-sort p-4 whitespace-nowrap cursor-pointer hover:bg-gray-200 transition select-none" onclick="sortTable('rank')" title="Urutkan Peringkat">Rank <span class="sort-icon ml-1 text-gray-400">⇅</span></th>
+                  <th data-sort="nama_siswa" class="th-sort p-4 whitespace-nowrap cursor-pointer hover:bg-gray-200 transition select-none" onclick="sortTable('nama_siswa')" title="Urutkan Abjad &amp; Percobaan">Nama Siswa <span class="sort-icon ml-1 text-gray-400">⇅</span></th>
+                  <th data-sort="asal_sekolah" class="th-sort p-4 whitespace-nowrap cursor-pointer hover:bg-gray-200 transition select-none" onclick="sortTable('asal_sekolah')" title="Urutkan Sekolah">Sekolah <span class="sort-icon ml-1 text-gray-400">⇅</span></th>
+                  <th data-sort="kelas" class="th-sort p-4 whitespace-nowrap cursor-pointer hover:bg-gray-200 transition select-none" onclick="sortTable('kelas')" title="Urutkan Kelas">Kelas <span class="sort-icon ml-1 text-gray-400">⇅</span></th>
+                  <th data-sort="no_absen" class="th-sort p-4 text-center whitespace-nowrap cursor-pointer hover:bg-gray-200 transition select-none" onclick="sortTable('no_absen')">No. Absen <span class="sort-icon ml-1 text-gray-400">⇅</span></th>
+                  <th data-sort="ruang" class="th-sort p-4 text-center whitespace-nowrap cursor-pointer hover:bg-gray-200 transition select-none" onclick="sortTable('ruang')">Ruang <span class="sort-icon ml-1 text-gray-400">⇅</span></th>
+                  <th data-sort="durasi" class="th-sort p-4 text-center whitespace-nowrap cursor-pointer hover:bg-gray-200 transition select-none" onclick="sortTable('durasi')">Durasi <span class="sort-icon ml-1 text-gray-400">⇅</span></th>
+                  <th data-sort="created_at" class="th-sort p-4 text-center whitespace-nowrap cursor-pointer hover:bg-gray-200 transition select-none" onclick="sortTable('created_at')">Waktu Kumpul <span class="sort-icon ml-1 text-gray-400">⇅</span></th>
+                  <th data-sort="jml_pelanggaran" class="th-sort p-4 text-center whitespace-nowrap cursor-pointer hover:bg-gray-200 transition select-none" onclick="sortTable('jml_pelanggaran')" title="Urutkan Jumlah Pelanggaran">Integritas / Unpin <span class="sort-icon ml-1 text-gray-400">⇅</span></th>
+                  <th data-sort="skor" class="th-sort p-4 text-center whitespace-nowrap cursor-pointer hover:bg-gray-200 transition select-none" onclick="sortTable('skor')">Nilai Akhir <span class="sort-icon ml-1 text-gray-400">⇅</span></th>
                 </tr>
               </thead>
               <tbody id="nilaiBody" class="divide-y"></tbody>
@@ -3738,8 +3738,8 @@
       document.getElementById('containerDetailJawaban').classList.replace('block', 'hidden');
       document.getElementById('containerPeringkat').classList.replace('hidden', 'block');
       document.getElementById('btnToggleTabel').innerHTML = '📋 Detail Jawaban';
-      document.getElementById('btnToggleTabel').className = "bg-purple-600 text-white px-4 py-2 rounded font-bold hover:bg-purple-700 shadow mr-2 transition";
-      document.getElementById('judulTabelNilai').innerHTML = 'Daftar Peringkat Nilai <span class="text-xs font-normal text-gray-500 ml-2">(Klik judul tabel untuk mengurutkan)</span>';
+     document.getElementById('btnToggleTabel').className = "bg-purple-600 text-white px-3 py-1.5 text-xs rounded font-bold hover:bg-purple-700 shadow transition";
+      document.getElementById('judulTabelNilai').innerHTML = 'Daftar Peringkat Nilai';
 
       document.getElementById('nilaiBody').innerHTML = '<tr><td colspan="10" class="text-center p-4 text-blue-600 font-bold">Sedang menarik data dari server...</td></tr>';
 
@@ -3752,8 +3752,33 @@
 
       if (error) return alert("Gagal mengambil data.");
 
-      dataNilaiGlobal = data.map((item, index) => ({...item, rank: index + 1}));
-      terapkanKkm(); 
+     dataNilaiGlobal = data.map((item, index) => ({...item, rank: index + 1}));
+      sortCol = 'rank';
+      sortAsc = true;
+      updateIndikatorSort();
+      terapkanKkm();
+    }
+
+    function updateIndikatorSort() {
+      document.querySelectorAll('#tabelNilai thead th.th-sort').forEach(th => {
+        const col = th.getAttribute('data-sort');
+        const iconEl = th.querySelector('.sort-icon');
+        if (col === sortCol) {
+          th.classList.add('bg-blue-100', 'text-blue-800', 'border-b-2', 'border-blue-600');
+          th.classList.remove('hover:bg-gray-200');
+          if (iconEl) {
+            iconEl.innerText = sortAsc ? '▲' : '▼';
+            iconEl.className = 'sort-icon ml-1 text-blue-700 font-black';
+          }
+        } else {
+          th.classList.remove('bg-blue-100', 'text-blue-800', 'border-b-2', 'border-blue-600');
+          th.classList.add('hover:bg-gray-200');
+          if (iconEl) {
+            iconEl.innerText = '⇅';
+            iconEl.className = 'sort-icon ml-1 text-gray-400';
+          }
+        }
+      });
     }
 
     function sortTable(col) {
@@ -3761,28 +3786,51 @@
         sortAsc = !sortAsc;
       } else {
         sortCol = col;
-        sortAsc = true;
+        // Default klik pertama: Nilai, Pelanggaran & Waktu Kumpul langsung dari terbesar/terbaru (Descending)
+        const defaultDescCols = ['skor', 'jml_pelanggaran', 'created_at'];
+        sortAsc = !defaultDescCols.includes(col);
       }
 
       dataNilaiGlobal.sort((a, b) => {
-        let valA = a[col];
-        let valB = b[col];
-
-        if (valA == null) valA = '';
-        if (valB == null) valB = '';
+        let hasil = 0;
 
         if (col === 'durasi' || col === 'skor' || col === 'rank' || col === 'no_absen' || col === 'jml_pelanggaran') {
-          valA = Number(valA) || 0;
-          valB = Number(valB) || 0;
-          return sortAsc ? valA - valB : valB - valA;
+          const numA = Number(a[col]) || 0;
+          const numB = Number(b[col]) || 0;
+          hasil = sortAsc ? (numA - numB) : (numB - numA);
+        } else if (col === 'created_at') {
+          const timeA = new Date(a.created_at || 0).getTime() || 0;
+          const timeB = new Date(b.created_at || 0).getTime() || 0;
+          hasil = sortAsc ? (timeA - timeB) : (timeB - timeA);
         } else {
-          valA = String(valA).toLowerCase();
-          valB = String(valB).toLowerCase();
-          if (valA < valB) return sortAsc ? -1 : 1;
-          if (valA > valB) return sortAsc ? 1 : -1;
-          return 0;
+          const strA = String(a[col] || '').trim().toLowerCase();
+          const strB = String(b[col] || '').trim().toLowerCase();
+          const cmp = strA.localeCompare(strB, 'id', { numeric: true });
+          hasil = sortAsc ? cmp : -cmp;
         }
+
+        // Pengurutan Lapis 2 (Tie-Breaker): urutkan percobaan_ke jika nilai kolom utama sama
+        if (hasil === 0) {
+          if (col === 'nama_siswa') {
+            const keA = Number(a.percobaan_ke) || 1;
+            const keB = Number(b.percobaan_ke) || 1;
+            hasil = sortAsc ? (keA - keB) : (keB - keA);
+          } else {
+            const namaA = String(a.nama_siswa || '').trim().toLowerCase();
+            const namaB = String(b.nama_siswa || '').trim().toLowerCase();
+            hasil = namaA.localeCompare(namaB, 'id', { numeric: true });
+            if (hasil === 0) {
+              const keA = Number(a.percobaan_ke) || 1;
+              const keB = Number(b.percobaan_ke) || 1;
+              hasil = keA - keB;
+            }
+          }
+        }
+
+        return hasil;
       });
+
+      updateIndikatorSort();
       terapkanKkm();
     }
 
@@ -3804,7 +3852,7 @@
         document.getElementById('btnToggleTabel').innerHTML = '📋 Detail Jawaban';
         document.getElementById('btnToggleTabel').classList.replace('bg-yellow-600', 'bg-purple-600');
         document.getElementById('btnToggleTabel').classList.replace('hover:bg-yellow-700', 'hover:bg-purple-700');
-        document.getElementById('judulTabelNilai').innerHTML = 'Daftar Peringkat Nilai <span class="text-xs font-normal text-gray-500 ml-2">(Klik judul tabel untuk mengurutkan)</span>';
+        document.getElementById('judulTabelNilai').innerHTML = 'Daftar Peringkat Nilai';
       }
     }
 
